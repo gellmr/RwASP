@@ -36,6 +36,16 @@ namespace ReactWithASP.Server.Infrastructure
     public string? Picture { get; set; }
   }
 
+  public class AddressSeederDTO
+  {
+    public Int32? ID { get; set; }
+    public string? SourceAddress { get; set; }
+    public string? FormattedAddress { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public double? Confidence { get; set; }
+  }
+
   public class OrderSeederDTO
   {
     public Guid? UserID { get; set; }
@@ -48,6 +58,8 @@ namespace ReactWithASP.Server.Infrastructure
     public string ReceivedDate { get; set; }
     public string? BillingAddress { get; set; }
     public string? ShippingAddress { get; set; }
+    public Int32? BillingAddressID { get; set; }
+    public Int32? ShippingAddressID { get; set; }
     public string? OrderStatus { get; set; }
   }
 
@@ -65,6 +77,27 @@ namespace ReactWithASP.Server.Infrastructure
     public Int32? OrderID { get; set; }
     public Decimal? Amount { get; set; }
     public DateTimeOffset? Date { get; set; }
+  }
+
+  public class DeliveryRunSeederDTO
+  {
+    public Int32? ID { get; set; }
+    public string? Name { get; set; }
+    public string? Status { get; set; }
+    public string? CreatedDate { get; set; }
+    public string? ScheduledDate { get; set; }
+    public double? TotalDistanceKm { get; set; }
+    public double? TotalDurationMinutes { get; set; }
+  }
+
+  public class DeliveryRunStopSeederDTO
+  {
+    public Int32? ID { get; set; }
+    public Int32? DeliveryRunID { get; set; }
+    public Int32? OrderID { get; set; }
+    public int SequenceOrder { get; set; }
+    public double? DistanceFromPreviousKm { get; set; }
+    public double? DurationFromPreviousMinutes { get; set; }
   }
 
   public class DataSeeder
@@ -87,6 +120,9 @@ namespace ReactWithASP.Server.Infrastructure
 
     public static IDictionary<string, Guest> Guests;
 
+    public static List<AddressSeederDTO> addressDTOs;
+    public static IDictionary<Int32, Address> Addresses;
+
     public static List<InStockProductSeederDTO> inStockDTOs;
     public static IList<InStockProduct> InStockProducts;
 
@@ -98,6 +134,12 @@ namespace ReactWithASP.Server.Infrastructure
 
     public static List<OrderPaymentSeederDTO> orderPaymentDTOs;
     public static IList<OrderPayment> OrderPayments;
+
+    public static List<DeliveryRunSeederDTO> deliveryRunDTOs;
+    public static IList<DeliveryRun> DeliveryRuns;
+
+    public static List<DeliveryRunStopSeederDTO> deliveryRunStopDTOs;
+    public static IList<DeliveryRunStop> DeliveryRunStops;
 
     public DataSeeder(
       StoreContext ctx,
@@ -144,6 +186,8 @@ namespace ReactWithASP.Server.Infrastructure
 
       // Delete all rows for the tables we are recreating...
       try{
+        _context.DeliveryRunStops.RemoveRange(_context.DeliveryRunStops);
+        _context.DeliveryRuns.RemoveRange(_context.DeliveryRuns);
         _context.OrderPayments.RemoveRange(_context.OrderPayments);
         _context.OrderedProducts.RemoveRange(_context.OrderedProducts);
         _context.InStockProducts.RemoveRange(_context.InStockProducts);
@@ -202,6 +246,22 @@ namespace ReactWithASP.Server.Infrastructure
         appUserDTOs = _config.GetSection("users").Get<List<AppUserSeederDTO>>();
         for (int u = 0; u < (appUserDTOs?.Count ?? 0); u++) { SeedAppUsers(u); }
         _context.SaveChanges();
+      }
+      catch (Exception ex)
+      {
+        Debug.WriteLine(ex.Message);
+        throw;
+      }
+
+      // Populate Addresses
+      try
+      {
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[Addresses] ON;");
+        Addresses = new Dictionary<Int32, Address>();
+        addressDTOs = _config.GetSection("addresses").Get<List<AddressSeederDTO>>();
+        for (int i = 0; i < (addressDTOs?.Count ?? 0); i++) { SeedAddress(i); }
+        _context.SaveChanges();
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[Addresses] OFF;");
       }
       catch (Exception ex)
       {
@@ -273,6 +333,38 @@ namespace ReactWithASP.Server.Infrastructure
         throw;
       }
 
+      // Populate DeliveryRuns
+      try
+      {
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[DeliveryRuns] ON;");
+        DeliveryRuns = new List<DeliveryRun>();
+        deliveryRunDTOs = _config.GetSection("deliveryruns").Get<List<DeliveryRunSeederDTO>>();
+        for (int idx = 0; idx < (deliveryRunDTOs?.Count ?? 0); idx++) { SeedDeliveryRun(idx); }
+        _context.SaveChanges();
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[DeliveryRuns] OFF;");
+      }
+      catch (Exception ex)
+      {
+        Debug.WriteLine(ex.Message);
+        throw;
+      }
+
+      // Populate DeliveryRunStops
+      try
+      {
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[DeliveryRunStops] ON;");
+        DeliveryRunStops = new List<DeliveryRunStop>();
+        deliveryRunStopDTOs = _config.GetSection("deliveryrunstops").Get<List<DeliveryRunStopSeederDTO>>();
+        for (int idx = 0; idx < (deliveryRunStopDTOs?.Count ?? 0); idx++) { SeedDeliveryRunStop(idx); }
+        _context.SaveChanges();
+        await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [dbo].[DeliveryRunStops] OFF;");
+      }
+      catch (Exception ex)
+      {
+        Debug.WriteLine(ex.Message);
+        throw;
+      }
+
       // Finished adding records.
     }
 
@@ -337,8 +429,31 @@ namespace ReactWithASP.Server.Infrastructure
       }
     }
 
+    private void SeedAddress(int idx)
+    {
+      AddressSeederDTO? dto = addressDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
+      Int32 addrId = (Int32)dto.ID;
+
+      var parser = new AddressParser(null, null);
+      var parsedDto = parser.ParseAddress(dto.SourceAddress ?? string.Empty);
+      Address addr = MyAddressDto.ToAddress(parsedDto);
+
+      addr.ID = addrId;
+      addr.SourceAddress = dto.SourceAddress;
+      addr.FormattedAddress = dto.FormattedAddress;
+      addr.Latitude = dto.Latitude;
+      addr.Longitude = dto.Longitude;
+      addr.Confidence = dto.Confidence;
+      addr.GotGeo = !string.IsNullOrEmpty(dto.FormattedAddress) && dto.Latitude.HasValue && dto.Longitude.HasValue;
+
+      Addresses.Add(addrId, addr);
+      _context.Addresses.Add(addr);
+    }
+
     private void SeedInStockProducts(int idx){
-      InStockProductSeederDTO dto = inStockDTOs[idx];
+      InStockProductSeederDTO? dto = inStockDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
       InStockProduct prod = new InStockProduct{
         ID = (Int32)dto.ID,
         Title = dto.Name,
@@ -362,10 +477,11 @@ namespace ReactWithASP.Server.Infrastructure
 
     private void SeedOrders(int oidx)
     {
-      OrderSeederDTO dto = orderDTOs[oidx];
+      OrderSeederDTO? dto = orderDTOs?[oidx];
+      if (dto == null || dto.ID == null) return;
       Guid? userId = dto.UserID;
       Guid? guestId = dto.GuestID;
-      AppUser? user = AppUsers.FirstOrDefault(u => (Guid.Parse(u.Id) == userId) );
+      AppUser? user = AppUsers.FirstOrDefault(u => Guid.TryParse(u.Id, out Guid parsedId) && parsedId == userId);
       Order order = new Order
       {
         ID = dto.ID,
@@ -377,16 +493,34 @@ namespace ReactWithASP.Server.Infrastructure
         OrderStatus = dto.OrderStatus ?? string.Empty,
       };
       
-      var parser = new AddressParser(null, null);
-      var billDto = parser.ParseAddress(dto.BillingAddress ?? string.Empty);
-      var shipDto = parser.ParseAddress(dto.ShippingAddress ?? string.Empty);
-      
-      order.BillAddress = MyAddressDto.ToAddress(billDto);
-      order.ShipAddress = MyAddressDto.ToAddress(shipDto);
+      if (dto.BillingAddressID != null && Addresses.ContainsKey((Int32)dto.BillingAddressID))
+      {
+        order.BillAddress = Addresses[(Int32)dto.BillingAddressID];
+      }
+      else
+      {
+        var parser = new AddressParser(null, null);
+        var billDto = parser.ParseAddress(dto.BillingAddress ?? string.Empty);
+        order.BillAddress = MyAddressDto.ToAddress(billDto);
+      }
+
+      if (dto.ShippingAddressID != null && Addresses.ContainsKey((Int32)dto.ShippingAddressID))
+      {
+        order.ShipAddress = Addresses[(Int32)dto.ShippingAddressID];
+      }
+      else
+      {
+        var parser = new AddressParser(null, null);
+        var shipDto = parser.ParseAddress(dto.ShippingAddress ?? string.Empty);
+        order.ShipAddress = MyAddressDto.ToAddress(shipDto);
+      }
       if (user == null)
       {
+        if (guestId == null) return;
         // Look up the Guest record for this appUserId
-        Guest guest = Guests.First(g => g.Value.ID == guestId).Value;
+        var matchingGuestKV = Guests.FirstOrDefault(g => g.Value.ID == guestId);
+        if (matchingGuestKV.Value == null) return;
+        Guest guest = matchingGuestKV.Value;
         // Order belongs to a guest
         order.Guest = guest;
         order.GuestID = guest.ID;
@@ -404,10 +538,15 @@ namespace ReactWithASP.Server.Infrastructure
 
     private void SeedOrderedProduct(int idx)
     {
-      OrderedProductSeederDTO dto = orderedProductDTOs[idx];
+      OrderedProductSeederDTO? dto = orderedProductDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
 
-      InStockProduct isp = InStockProducts.FirstOrDefault(p => p.ID == dto.InStockProductID); // lookup navigation object
-      Order order = Orders.FirstOrDefault(o => o.ID == dto.OrderID);                        // lookup navigation object
+      InStockProduct? isp = InStockProducts.FirstOrDefault(p => p.ID == dto.InStockProductID); // lookup navigation object
+      Order? order = Orders.FirstOrDefault(o => o.ID == dto.OrderID);                        // lookup navigation object
+      if (order == null || isp == null)
+      {
+        return; // Skip if matching order or product is not found
+      }
       OrderedProduct op = new OrderedProduct
       {
         ID = dto.ID,
@@ -421,9 +560,14 @@ namespace ReactWithASP.Server.Infrastructure
 
     private void SeedOrderPayment(int idx)
     {
-      OrderPaymentSeederDTO dto = orderPaymentDTOs[idx];
+      OrderPaymentSeederDTO? dto = orderPaymentDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
 
-      Order order = Orders.FirstOrDefault(o => o.ID == dto.OrderID); // lookup navigation object
+      Order? order = Orders.FirstOrDefault(o => o.ID == dto.OrderID); // lookup navigation object
+      if (order == null)
+      {
+        return; // Skip if matching order is not found
+      }
       OrderPayment payment = new OrderPayment
       {
         ID = dto.ID,
@@ -434,6 +578,60 @@ namespace ReactWithASP.Server.Infrastructure
       };
       OrderPayments.Add(payment);
       _context.OrderPayments.Add(payment);
+    }
+
+    private void SeedDeliveryRun(int idx)
+    {
+      DeliveryRunSeederDTO? dto = deliveryRunDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
+      DateTimeOffset created = DateTimeOffset.Now;
+      if (!string.IsNullOrEmpty(dto.CreatedDate) && DateTimeOffset.TryParse(dto.CreatedDate, out var cDate))
+      {
+        created = cDate;
+      }
+      DateTimeOffset? scheduled = null;
+      if (!string.IsNullOrEmpty(dto.ScheduledDate) && DateTimeOffset.TryParse(dto.ScheduledDate, out var sDate))
+      {
+        scheduled = sDate;
+      }
+
+      DeliveryRun run = new DeliveryRun
+      {
+        ID = (Int32)dto.ID,
+        Name = dto.Name ?? string.Empty,
+        Status = dto.Status ?? "Planned",
+        CreatedDate = created,
+        ScheduledDate = scheduled,
+        TotalDistanceKm = dto.TotalDistanceKm,
+        TotalDurationMinutes = dto.TotalDurationMinutes
+      };
+      DeliveryRuns.Add(run);
+      _context.DeliveryRuns.Add(run);
+    }
+
+    private void SeedDeliveryRunStop(int idx)
+    {
+      DeliveryRunStopSeederDTO? dto = deliveryRunStopDTOs?[idx];
+      if (dto == null || dto.ID == null) return;
+      DeliveryRun? run = DeliveryRuns.FirstOrDefault(r => r.ID == dto.DeliveryRunID);
+      Order? order = Orders.FirstOrDefault(o => o.ID == dto.OrderID);
+      if (run == null || order == null)
+      {
+        return;
+      }
+      DeliveryRunStop stop = new DeliveryRunStop
+      {
+        ID = (Int32)dto.ID,
+        DeliveryRun = run,
+        DeliveryRunID = (Int32)dto.DeliveryRunID,
+        Order = order,
+        OrderID = (Int32)dto.OrderID,
+        SequenceOrder = dto.SequenceOrder,
+        DistanceFromPreviousKm = dto.DistanceFromPreviousKm,
+        DurationFromPreviousMinutes = dto.DurationFromPreviousMinutes
+      };
+      DeliveryRunStops.Add(stop);
+      _context.DeliveryRunStops.Add(stop);
     }
   }
 }

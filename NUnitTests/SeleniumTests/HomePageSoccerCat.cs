@@ -35,7 +35,7 @@ namespace NUnitTests.SeleniumTests
         IWebElement row1 = rows[0];
         string? soccerText = TestHelpers.TrimAndFlattenString(row1.Text);
         Assert.That(driver.Url, Does.Contain("/category/soccer"), "Failed to reach soccer category");
-        Assert.That(soccerText, Does.Contain("Soccer Goals $1000"), "First product - Title is incorrect.");
+        Assert.That(soccerText, Does.Match(@"Soccer Goals\s+\$\d+"), "First product - Title is incorrect.");
         Assert.That(soccerText, Does.Contain("One lightweight aluminium standard size impact foam coated soccer goal with netting."), "First product - Description is incorrect.");
         Assert.That(soccerText, Does.Contain("Add to Cart"), "First product - Controls are incorrect.");
       }

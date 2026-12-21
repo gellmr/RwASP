@@ -25,6 +25,8 @@ function addressSegment(seg, final=false) {
 
 function oneLineAddress(address) {
   if (nullOrUndefined(address)) { return ""; }
+  if (address.formattedAddress) { return address.formattedAddress; }
+  if (address.sourceAddress) { return address.sourceAddress; }
   return (
     addressSegment(address.line1) +
     addressSegment(address.line2) +

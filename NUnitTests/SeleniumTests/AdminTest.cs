@@ -92,7 +92,7 @@ namespace NUnitTests.SeleniumTests
       }
       // Backlog page should have appeared.
       if (backlogTitle == null) { Assert.Fail("Failed to reach backlog page."); return; }
-      Assert.That(backlogTitle.Text, Does.Contain("Orders Backlog"), "LoginAsVip - backlog page title is incorrect.");
+      Assert.That(backlogTitle.Text, Does.Contain("Orders Console"), "LoginAsVip - backlog page title is incorrect.");
     }
 
     public void GoToCustomerAccounts()

@@ -4,11 +4,10 @@ import InlineLinks from "@/Nav/InlineLinks";
 import StackedLinks from "@/Nav/StackedLinks";
 
 import ShopButton from "@/Nav/Links/ShopButton";
-import ProductsBtn from '@/Nav/Links/ProductsBtn';
-import BiBtn from '@/Nav/Links/BiBtn';
-import HistBtn from '@/Nav/Links/HistBtn';
+import DeliveryBtn from '@/Nav/Links/DeliveryBtn';
 import BackLogBtn from '@/Nav/Links/BackLogBtn';
 import CustAccountsBtn from '@/Nav/Links/CustAccountsBtn';
+import ProductsBtn from '@/Nav/Links/ProductsBtn';
 import AdminConsoleBtn from "@/Nav/Links/AdminConsoleBtn";
 
 function NavAdminLoggedIn()
@@ -19,22 +18,20 @@ function NavAdminLoggedIn()
   const inlineLinks = (
     <InlineLinks
       linkA={<ShopButton withBackArrow={true} />}
-      linkB={<BackLogBtn />}
-      linkC={<CustAccountsBtn />}
-      linkD={<ProductsBtn />}
-      linkE={<BiBtn />}
-      linkF={<HistBtn />}
+      linkB={<DeliveryBtn />}
+      linkC={<BackLogBtn />}
+      linkD={<CustAccountsBtn />}
+      linkE={<ProductsBtn />}
     />
   );
 
   const stackedLinks = (
     <StackedLinks
       linkA={<ShopButton withBackArrow={true} />}
-      linkB={<BackLogBtn />}
-      linkC={<CustAccountsBtn />}
-      linkD={<ProductsBtn />}
-      linkE={<BiBtn />}
-      linkF={<HistBtn />}
+      linkB={<DeliveryBtn />}
+      linkC={<BackLogBtn />}
+      linkD={<CustAccountsBtn />}
+      linkE={<ProductsBtn />}
     />
   );
 

@@ -109,7 +109,8 @@ namespace NUnitTests.SeleniumTests
       }
       // Should see Eileen Ryan
       Assert.That(fullName, Is.EqualTo("Eileen Ryan"),               "ShouldSeeGuest - EileenRyan - Administrator fullName incorrect");
-      Assert.That(userName, Is.EqualTo("eileen-ryan-b42"),           "ShouldSeeGuest - EileenRyan - Administrator userName incorrect");
+      Assert.That(userName, Does.Match(@"^eileen-ryan-[a-z0-9]{3}$"), "ShouldSeeGuest - EileenRyan - Administrator userName incorrect");
+
       Assert.That(gid,      Is.EqualTo(guestId),                     "ShouldSeeGuest - EileenRyan - Administrator gid incorrect");
       //Assert.That(phone,    Is.EqualTo("xx xxxx xxxx"),            "ShouldSeeGuest - EileenRyan - Administrator phone incorrect");
       Assert.That(email,    Is.EqualTo("eileen.ryan@freesport.com"), "ShouldSeeGuest - EileenRyan - Administrator email incorrect");

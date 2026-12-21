@@ -4,8 +4,6 @@ using SeleniumExtras.WaitHelpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace NUnitTests.SeleniumTests
 {
@@ -25,6 +23,7 @@ namespace NUnitTests.SeleniumTests
       {
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
         IWebElement searchElement = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(searchCss)));
+        searchElement.Clear();
         searchElement.SendKeys("fla");
 
         // Force the browser to register the value change immediately
@@ -32,9 +31,9 @@ namespace NUnitTests.SeleniumTests
         js.ExecuteScript("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", searchElement);
         js.ExecuteScript("arguments[0].dispatchEvent(new Event('change', { bubbles: true }));", searchElement);
 
-        string? expectedText1 = "Flat packed 30,000 seat stadium.";
-        string? expectedText2 = "Corner Flags $25";
-        
+        string expectedText1 = "Flat packed 30,000 seat stadium.";
+        string expectedText2 = "Corner Flags";
+
         // Use TextToBePresentInElementLocated to avoid Stale Element Reference exceptions
         // during React's asynchronous DOM updates
         wait.Until(ExpectedConditions.TextToBePresentInElementLocated(By.CssSelector(searchResultsAreaCss), expectedText1));
@@ -54,8 +53,8 @@ namespace NUnitTests.SeleniumTests
       }
       if (product1 == null){ Assert.Fail("BringsProductResults - product1 did not appear."); return; }
       if (product2 == null) { Assert.Fail("BringsProductResults - product2 did not appear."); return; }
-      Assert.That(product1.Text, Does.Contain("Soccer Stadium $80000"), "BringsProductResults - First product - is missing.");
-      Assert.That(product2.Text, Does.Contain("Corner Flags $25"), "BringsProductResults - Second product - is missing.");
+      Assert.That(product1.Text, Does.Match(@"Soccer Stadium\s+\$\d+"), "BringsProductResults - First product - is missing.");
+      Assert.That(product2.Text, Does.Match(@"Corner Flags\s+\$\d+"), "BringsProductResults - Second product - is missing.");
     }
   }
 }

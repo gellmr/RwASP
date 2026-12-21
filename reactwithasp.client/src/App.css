@@ -71,7 +71,7 @@
   border: 1px solid gainsboro;
   border-radius: 10px;
   margin-bottom: 12px;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
   padding-left: 10px;
   padding-bottom: 6px;
@@ -93,6 +93,9 @@
 }
 .adminProdImage img {
   margin-top: 5px;
+  object-fit: contain;
+  max-width: 45px;
+  max-height: 45px;
 }
 
 
@@ -566,6 +569,14 @@ th, td {
 
 
 
+/* CUSTOM BREAKPOINT */
+@media (min-width: 430px)
+{
+  .adminProdImage img {
+    max-width: 75px;
+    max-height: 75px;
+  }
+}
 
 
 /* ================================================= */
@@ -615,7 +626,7 @@ th, td {
     justify-content:flex-end;
   }
   .adminProductRow {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
@@ -651,7 +662,7 @@ th, td {
     font-size: 13px;
   }
   .adminProductRow {
-    font-size: 17px;
+    font-size: 14px;
   }
   .storeBrand {
     font-size: 20px;
@@ -660,6 +671,8 @@ th, td {
     font-size: 20px;
   }
 }
+
+
 
 /* ================================================= */
 /* =========             LARGE            ========== */
@@ -675,5 +688,18 @@ th, td {
   }
   .mgCurrUserNav {
     font-size: 16px;
+  }
+  .adminProdImage img {
+    max-width: 45px;
+    max-height: 45px;
+  }
+}
+
+/* CUSTOM BREAKPOINT */
+@media (min-width: 1200px)
+{
+  .adminProdImage img {
+    max-width: 75px;
+    max-height: 75px;
   }
 }

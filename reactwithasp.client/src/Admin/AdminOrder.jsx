@@ -123,23 +123,22 @@ function AdminOrder ()
             <BackLink textPos="left" />
 
             <div className="AdminOrderDetailRow AdminOrderDetailHeader">
+
               <Row>
                 <Col xs={5}>Order Number:</Col>  <Col xs={7}>{myOrd.id}</Col>
               </Row>
-              <Row>
-                <Col xs={5}>Order Placed:</Col>   <Col xs={7}>{myOrd.orderPlacedDate}</Col>
-              </Row>
-              <Row>
-                <Col xs={5}>Order Total:</Col>       <Col xs={7}>${myOrd.priceTotal}</Col>
-              </Row>
-              <Row>
-                <Col xs={5}>Items Ordered:</Col>      <Col xs={7}>{myOrd.quantityTotal}</Col>
-              </Row>
+
               <Row>
                 <Col xs={5}>Order Status:</Col>       <Col xs={7}>{myOrd.orderStatus}</Col>
               </Row>
 
               <Row>
+                <Col xs={5}>Placed Date:</Col>   <Col xs={7}>{myOrd.orderPlacedDate}</Col>
+              </Row>
+
+
+              
+              <Row className='border-top pt-2 mt-2'>
                 <Col xs={5}>Customer Name:</Col>
                 <Col xs={7}>
                   <NavLink to={editPath} style={{ textWrapMode: "nowrap", textDecoration: 'none' }}>
@@ -148,55 +147,62 @@ function AdminOrder ()
                 </Col>
               </Row>
 
+              {!nullOrUndefined(myOrd.userID) && 
+                <Row>
+                  <Col xs={5}>User ID:</Col>           <Col xs={7} style={{ color: '#94a7ba' }}>{myOrd.userID}</Col>
+                </Row>
+              }
+              {!nullOrUndefined(myOrd.guestID) &&
+                <Row>
+                  <Col xs={5}>Guest ID:</Col>          <Col xs={7} style={{ color: '#94a7ba' }}>{myOrd.guestID}</Col>
+                </Row>
+              }
+              
+              <Row>
+                <Col xs={5}>Email:</Col>             <Col xs={7}>{myOrd.userOrGuestEmail}</Col>
+              </Row>
+
+              <Row>
+                <Col xs={5}>User Name:</Col>         <Col xs={7}>{myOrd.userOrGuestName}</Col>
+              </Row>
+
               <Row>
                 <Col xs={5}>Account Type:</Col>      <Col xs={7}>{myOrd.accountType}</Col>
               </Row>
 
-              <Row style={{ marginTop: 15 }}>
+              <Row className='border-top pt-2 mt-2'>
                 <Col xs={5}>Shipping Address:</Col> <Col xs={7}>{shipAddy}</Col>
               </Row>
+
               <Row>
                 <Col xs={5}>Billing Address:</Col> <Col xs={7}>{billAddy}</Col>
               </Row>
+              
 
-              <Row style={{ color: '#6873df', fontWeight: 400, marginTop: 15 }}>
-                <Col xs={5}>Payments Received:</Col> <Col xs={7}>${payReceived}</Col>
+              <Row className='border-top pt-2 mt-2'>
+                <Col xs={5}>Order Total:</Col>       <Col xs={7}>${myOrd.priceTotal}</Col>
               </Row>
-              <Row style={{ color: '#ff8000', fontWeight: 500 }}>
-                <Col xs={5}>Outstanding:</Col>       <Col xs={7}>${payOutstand}</Col>
-              </Row>
+
             </div>
-
-            <Accordion defaultActiveKey={['0']} >
-              <Accordion.Item eventKey="0">
-                <Accordion.Header>User Details</Accordion.Header>
-                <Accordion.Body className="collapseDeet">
-                  <Row>
-                    <Col xs={5}>User Name:</Col>         <Col xs={7}>{myOrd.userOrGuestName}</Col>
-                  </Row>
-                  <Row>
-                    <Col xs={5}>Email:</Col>             <Col xs={7}>{myOrd.userOrGuestEmail}</Col>
-                  </Row>
-                  {!nullOrUndefined(myOrd.userID) && 
-                    <Row>
-                      <Col xs={5}>User ID:</Col>           <Col xs={7} style={{ color: '#94a7ba' }}>{myOrd.userID}</Col>
-                    </Row>
-                  }
-                  {!nullOrUndefined(myOrd.guestID) &&
-                    <Row>
-                      <Col xs={5}>Guest ID:</Col>          <Col xs={7} style={{ color: '#94a7ba' }}>{myOrd.guestID}</Col>
-                    </Row>
-                  }
-                </Accordion.Body>
-              </Accordion.Item>
-            </Accordion>
 
             <div className="AdminOrderDetailRow">
               <Row>
                 {orderDetailHeadMarkup()}
                 {myOrd !== undefined ? orderDetailMarkup() : ''}
                 {orderDetailFootMarkup()}
+              </Row>              
+            </div>
+            
+            <div className="AdminOrderDetailRow">
+                       
+              <Row style={{ color: '#696a6d', fontWeight: 400 }}>
+                <Col xs={5}>Payments Received:</Col> <Col xs={7}>${payReceived}</Col>
               </Row>
+              
+              <Row className='pt-1 mt-1' style={{ color: '#e20031', fontWeight: 500 }}>
+                <Col xs={5}>Payments Outstanding:</Col>       <Col xs={7}>${payOutstand}</Col>
+              </Row>
+
             </div>
 
           </Col>

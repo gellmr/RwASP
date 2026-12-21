@@ -65,39 +65,41 @@ namespace ReactWithASP.Server.DTO
 
   public class CheckoutSubmitDTO
   {
+    public bool GotGeo { get; set; } = false;
+
+    [Required(ErrorMessage = "Please enter your Delivery Address")]
+    [MaxLength(300)]
+    [RegularExpression(OkInputs.CheckoutAddress300, ErrorMessage = OkInputs.CheckoutAddress300Err)]
+    public string? DeliveryAddress { get; set; }
+
+    [MaxLength(300)]
+    [RegularExpression(OkInputs.CheckoutAddress300, ErrorMessage = OkInputs.CheckoutAddress300Err)]
+    public string? FormattedAddress { get; set; }
+
+    [MaxLength(300)]
+    [RegularExpression(OkInputs.CheckoutAddress300, ErrorMessage = OkInputs.CheckoutAddress300Err)]
+    public string? SourceAddress { get; set; }
+
+    [Range(-90.0, 90.0)]
+    public double? Latitude { get; set; }
+
+    [Range(-180.0, 180.0)]
+    public double? Longitude { get; set; }
+
+    [Range(0.0, 1.0)]
+    public double? Confidence { get; set; }
+
+    [MaxLength(500)]
+    [RegularExpression(OkInputs.CheckoutNotes500, ErrorMessage = OkInputs.CheckoutNotes500Err)]
+    public string? DeliveryNotes { get; set; }
+
     [Required(ErrorMessage = "Please enter your First Name")]
     [RegularExpression(OkInputs.CheckoutName50, ErrorMessage = OkInputs.CheckoutName50Err)]
     public string? FirstName { get; set; }
 
-    //[Required(ErrorMessage = "Please enter your Last Name")]
+    [Required(ErrorMessage = "Please enter your Last Name")]
     [RegularExpression(OkInputs.CheckoutName50, ErrorMessage = OkInputs.CheckoutName50Err)]
     public string? LastName { get; set; }
-
-    [Required(ErrorMessage = "Please enter the first address line")]
-    [RegularExpression(OkInputs.CheckoutShip100, ErrorMessage = OkInputs.CheckoutShip100Err)]
-    public string? ShipLine1 { get; set; }
-
-    [RegularExpression(OkInputs.CheckoutShip100, ErrorMessage = OkInputs.CheckoutShip100Err)]
-    public string? ShipLine2 { get; set; }
-
-    [RegularExpression(OkInputs.CheckoutShip100, ErrorMessage = OkInputs.CheckoutShip100Err)]
-    public string? ShipLine3 { get; set; }
-
-    [Required(ErrorMessage = "Please enter a city name")]
-    [RegularExpression(OkInputs.CheckoutDetail50, ErrorMessage = OkInputs.CheckoutDetail50Err)]
-    public string? ShipCity { get; set; }
-
-    [Required(ErrorMessage = "Please enter a state name")]
-    [RegularExpression(OkInputs.CheckoutDetail50, ErrorMessage = OkInputs.CheckoutDetail50Err)]
-    public string? ShipState { get; set; }
-
-    [Required(ErrorMessage = "Please enter a country name")]
-    [RegularExpression(OkInputs.CheckoutDetail50, ErrorMessage = OkInputs.CheckoutDetail50Err)]
-    public string? ShipCountry { get; set; }
-
-    [Required(ErrorMessage = "Please enter your postcode")]
-    [RegularExpression(OkInputs.CheckoutZip, ErrorMessage = OkInputs.CheckoutZipErr)]
-    public string? ShipZip { get; set; }
 
     [Required(ErrorMessage = "Email address is required")]
     [RegularExpression(OkInputs.Email, ErrorMessage = OkInputs.EmailErr)]
@@ -174,13 +176,13 @@ namespace ReactWithASP.Server.DTO
   {
     public class AddressDTO
     {
-      public string? Line1 { get; set; }
-      public string? Line2 { get; set; }      
-      public string? Line3 { get; set; }
-      public string? City { get; set; }
-      public string? State { get; set; }
-      public string? Country { get; set; }
-      public string? Zip { get; set; }
+      public string? SourceAddress { get; set; }
+      public string? FormattedAddress { get; set; }
+      public double? Latitude { get; set; }
+      public double? Longitude { get; set; }
+      public double? Confidence { get; set; }
+      public bool GotGeo { get; set; }
+      public string? DeliveryNotes { get; set; }
     }
   }
 

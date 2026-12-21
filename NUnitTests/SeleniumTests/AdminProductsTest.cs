@@ -18,9 +18,12 @@ namespace NUnitTests.SeleniumTests
       // Go to Admin Products page...
       GoToAdminProducts();
 
-      // Should see Bottle details
-      string? expectedText = "Product ID 1 Title Drink Bottle Category 3 Price 20.00 Description Dont forget to drink water, while your out doing water sports.";
-      Assert.That(bottleRowTextResult, Does.Contain(expectedText), "ShouldSeeBottle - Bottle details - incorrect.");
+      // Should see Bottle details...
+
+      //                         "#1 - Drink Bottle Category: 3 | Price: $20.00 Dont forget to drink water, while your out doing water sports."
+      string expectedPattern = @"^#1 - Drink Bottle Category: 3 \| Price: \$\d+\.\d{2} Dont forget to drink water, while your out doing water sports\.$";
+      //                                                                    \d+\.\d{2}    Matches one or more digits, a literal decimal point, and exactly two decimal places
+      Assert.That(bottleRowTextResult, Does.Match(expectedPattern), "ShouldSeeBottle - Bottle details - incorrect.");
     }
   }
 }

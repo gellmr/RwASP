@@ -13,6 +13,25 @@ param (
 # Ensure we are in location where the current ps1 is physically stored.
 Set-Location $PSScriptRoot
 
+# Check gcloud auth token before loading secrets / starting backend.
+# Note: gcloud auth print-access-token refreshes an expired refresh token automatically
+# if one exists; it only fails when unauthenticated, revoked, or offline.
+$null = gcloud auth print-access-token --quiet 2>$null
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "No valid gcloud auth token found. Press Enter to launch 'gcloud auth login'..." -ForegroundColor Red
+  [void](Read-Host)
+
+  gcloud auth login
+  if ($LASTEXITCODE -ne 0) {
+    throw "gcloud auth login failed or was cancelled."
+  }
+
+  $null = gcloud auth print-access-token --quiet
+  if ($LASTEXITCODE -ne 0) {
+    throw "Still unable to obtain a gcloud access token after login."
+  }
+}
+
 # Load secrets into the local powershell enviro session...
 & "C:\sensitive\rwasp-gcp\load-secrets.ps1"
 

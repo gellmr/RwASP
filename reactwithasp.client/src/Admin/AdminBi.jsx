@@ -111,7 +111,9 @@ const AdminBi = () =>
       <div className="col-sm-12">
         <div className="row">
           <div className="col-12" style={{marginTop:10}}><AdminTitleBar titleText="Product Sales" construction={false} /></div>
-          <div className="col-12">
+
+          <div className="col-1"></div>
+          <div className="col-10">
             <div className="row g-3">
               
               <div className="col-12 col-xl-8">
@@ -144,6 +146,8 @@ const AdminBi = () =>
 
             </div>
           </div>
+
+          <div className="col-1"></div>
         </div>
       </div>
     </div>

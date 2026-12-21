@@ -27,7 +27,10 @@ namespace NUnitTests.SeleniumTests
     public const string myOrdPageTitleCss = ".shopLayoutTransparent h2";
     public const string myOrdPageHeadInfoCss = ".myOrdersHeadInfo.myOrdersHeadInfo";
     public const string myOrdPageBodyInfoCss = ".myOrdersRect";
-    public const string joeAddress = "123 River Gum Way, Unit 10/150, Third Floor, The Tall Apartment Building (Inc), SpringField, WA, Australia, 6525";
+    //public const string joeAddress = "123 River Gum Way, Unit 10/150, Third Floor, The Tall Apartment Building (Inc), SpringField, WA, Australia, 6525";
+    public const string joeAddress = "123 Thomas Street, Subiaco WA 6008, Australia";
+    public const string joeEmail = "john.doe@example.com";
+
     public const string myOrdPageViewDetailCss = ".myOrdersRect a.btn.myOrdViewDetBtn";
     public const string myOrdDetPageTitleCss = "#myOrdDetailPage .adminTitleBar";
 
@@ -49,8 +52,8 @@ namespace NUnitTests.SeleniumTests
 
     public const string? adminProdNavLinkMed = "#adminLayout nav#navBar .inlineLinks a.useResponsiveLink.mid[href=\"/admin/products\"]";
     public const string? adminProdsTitleCss = "#adminLayout .adminCont h4.adminTitleBar";
-    public const string? adminProdsBottleImgCss = "#adminLayout .adminProductsAll .adminProdImage img[src=\"/thumbs/tilt-bottle.png\"]";
-    public const string? adminProdsBottleRowCss = "#adminLayout .adminProductsAll .adminProductRow";
+    public const string? adminProdsBottleImgCss = "#adminLayout .adminProdImage img[src=\"/thumbs/tilt-bottle.png\"]";
+    public const string? adminProdsBottleRowCss = "#adminLayout .adminProductRow";
     public string? bottleRowTextResult = null; // Not const. Gets set later
 
     public void AddBottleToCart()
@@ -156,7 +159,7 @@ namespace NUnitTests.SeleniumTests
       Assert.That(ordHeadInfoTextResult, Does.Contain("Account Type: Guest"),     "JohnDoe_BottleOrder - headInfoText - incorrect.");
       Assert.That(ordHeadInfoTextResult, Does.Contain("Guest ID:"),               "JohnDoe_BottleOrder - headInfoText - incorrect.");
       Assert.That(ordHeadInfoTextResult, Does.Contain("Full Name: John Doe"),     "JohnDoe_BottleOrder - headInfoText - incorrect.");
-      Assert.That(ordHeadInfoTextResult, Does.Contain("Email: john@example.com"), "JohnDoe_BottleOrder - headInfoText - incorrect.");
+      Assert.That(ordHeadInfoTextResult, Does.Contain($"Email: {joeEmail}"),          "JohnDoe_BottleOrder - headInfoText - incorrect.");
 
       Assert.That(ordBodyInfoTextResult, Does.Contain("Order Number"),            "JohnDoe_BottleOrder - bodyInfoText - incorrect.");
       Assert.That(ordBodyInfoTextResult, Does.Contain("Status OrderPlaced"),      "JohnDoe_BottleOrder - bodyInfoText - incorrect.");

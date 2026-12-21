@@ -57,6 +57,12 @@ namespace ReactWithASP.Server.Infrastructure
 
     public const string CheckoutZip = @"^[0-9]{4}$";
     public const string CheckoutZipErr = "Please provide a 4 digit number.";
+
+    public const string CheckoutAddress300 = @"^[A-Za-z0-9\s\-\.\,\(\)\:\/\#\&\']{1,300}$";
+    public const string CheckoutAddress300Err = "Address contains invalid characters or exceeds 300 characters.";
+
+    public const string CheckoutNotes500 = @"^[A-Za-z0-9\s\-\.\,\(\)\:\/\!\?\#\'\""\;\&\%\n\r]{0,500}$";
+    public const string CheckoutNotes500Err = "Delivery notes contain invalid characters. Please use standard letters, numbers, spaces, and basic punctuation, up to 500 characters.";
   }
 
   public static class MyExtensions

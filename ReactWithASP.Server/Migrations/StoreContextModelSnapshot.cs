@@ -163,30 +163,26 @@ namespace ReactWithASP.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
-                    b.Property<string>("City")
-                        .IsRequired()
+                    b.Property<double?>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<string>("DeliveryNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("FormattedAddress")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Country")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("GotGeo")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("Line1")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
 
-                    b.Property<string>("Line2")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
-                    b.Property<string>("Line3")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Zip")
-                        .IsRequired()
+                    b.Property<string>("SourceAddress")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ID");
@@ -223,6 +219,73 @@ namespace ReactWithASP.Server.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("CartLines");
+                });
+
+            modelBuilder.Entity("ReactWithASP.Server.Domain.DeliveryRun", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("ScheduledDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<double?>("TotalDistanceKm")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("TotalDurationMinutes")
+                        .HasColumnType("float");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("DeliveryRuns");
+                });
+
+            modelBuilder.Entity("ReactWithASP.Server.Domain.DeliveryRunStop", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("DeliveryRunID")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("DistanceFromPreviousKm")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("DurationFromPreviousMinutes")
+                        .HasColumnType("float");
+
+                    b.Property<int>("OrderID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SequenceOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("DeliveryRunID");
+
+                    b.HasIndex("OrderID");
+
+                    b.ToTable("DeliveryRunStops");
                 });
 
             modelBuilder.Entity("ReactWithASP.Server.Domain.Guest", b =>
@@ -361,6 +424,12 @@ namespace ReactWithASP.Server.Migrations
 
                     b.Property<decimal?>("PaymentReceived")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("RowNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalRows")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserID")
                         .HasColumnType("nvarchar(max)");
@@ -607,6 +676,25 @@ namespace ReactWithASP.Server.Migrations
                     b.Navigation("InStockProduct");
                 });
 
+            modelBuilder.Entity("ReactWithASP.Server.Domain.DeliveryRunStop", b =>
+                {
+                    b.HasOne("ReactWithASP.Server.Domain.DeliveryRun", "DeliveryRun")
+                        .WithMany("Stops")
+                        .HasForeignKey("DeliveryRunID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ReactWithASP.Server.Domain.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DeliveryRun");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("ReactWithASP.Server.Domain.OrderPayment", b =>
                 {
                     b.HasOne("ReactWithASP.Server.Domain.UOrder", "Order")
@@ -672,6 +760,11 @@ namespace ReactWithASP.Server.Migrations
                     b.Navigation("BillAddress");
 
                     b.Navigation("ShipAddress");
+                });
+
+            modelBuilder.Entity("ReactWithASP.Server.Domain.DeliveryRun", b =>
+                {
+                    b.Navigation("Stops");
                 });
 
             modelBuilder.Entity("ReactWithASP.Server.Domain.Guest", b =>

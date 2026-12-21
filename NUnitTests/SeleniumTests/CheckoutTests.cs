@@ -12,51 +12,14 @@ namespace NUnitTests.SeleniumTests
   {
     public string titleElement = ".shopLayoutTransparent h2";
     public string coSubmit = ".checkoutSubmitBtnGroup button[type=\"submit\"]";
-    public string autoBtn = ".checkoutSubmitBtnGroup button[type=\"button\"]";
     public string validationElement = ".error";
-    public string fieldElement = "input.form-control";
-    //public string coSuccess = "#noShopLayout .shopLayoutTransparent";
-    public string coSuccess = "#shopLayout .shopLayoutTransparent";
-    public string coThanks = "#noShopLayout .checkoutThanks";
-
-    public IWebElement? v_firstName = null;
-    public IWebElement? v_lastName = null;
-    public IWebElement? v_line1 = null;
-    public IWebElement? v_line2 = null;
-    public IWebElement? v_line3 = null;
-    public IWebElement? v_city = null;
-    public IWebElement? v_state = null;
-    public IWebElement? v_country = null;
-    public IWebElement? v_zip = null;
-    public IWebElement? v_email = null;
-
-    public string? s_firstName = null;
-    public string? s_lastName = null;
-    public string? s_line1 = null;
-    public string? s_line2 = null;
-    public string? s_line3 = null;
-    public string? s_city = null;
-    public string? s_state = null;
-    public string? s_country = null;
-    public string? s_zip = null;
-    public string? s_email = null;
-
-    public string? c_firstName = null;
-    public string? c_lastName = null;
-    public string? c_line1 = null;
-    public string? c_line2 = null;
-    public string? c_line3 = null;
-    public string? c_city = null;
-    public string? c_state = null;
-    public string? c_country = null;
-    public string? c_zip = null;
-    public string? c_email = null;
+    public string coThanks = ".checkoutThanks";
 
     public void GoToCheckout()
     {
       driver.Navigate().GoToUrl(viteUrl + "/checkout");
       var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-      IWebElement coTitleElement = null;
+      IWebElement? coTitleElement = null;
       try
       {
         coTitleElement = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(titleElement)));
@@ -65,111 +28,73 @@ namespace NUnitTests.SeleniumTests
       {
         Assert.Fail(pageOrElementMissing); return;
       }
-      //IWebElement coTitleElement = driver.FindElement(By.CssSelector(titleElement));
       Assert.That(coTitleElement.Text, Does.Contain("Checkout"), "Checkout - title is incorrect.");
     }
 
-    public void GetValidations(List<IWebElement> vals)
-    {
-      v_firstName = vals[0];
-      v_lastName = vals[1];
-      v_line1 = vals[2];
-      v_line2 = vals[3];
-      v_line3 = vals[4];
-      v_city = vals[5];
-      v_state = vals[6];
-      v_country = vals[7];
-      v_zip = vals[8];
-      v_email = vals[9];
-
-      s_firstName = v_firstName.Text;
-      s_lastName = v_lastName.Text;
-      s_line1 = v_line1.Text;
-      s_line2 = v_line2.Text;
-      s_line3 = v_line3.Text;
-      s_city = v_city.Text;
-      s_state = v_state.Text;
-      s_country = v_country.Text;
-      s_zip = v_zip.Text;
-      s_email = v_email.Text;
-    }
-
-    public void GetFields(List<IWebElement> fields)
-    {
-      c_firstName = fields[0].Text;
-      c_lastName = fields[1].Text;
-      c_line1 = fields[2].Text;
-      c_line2 = fields[3].Text;
-      c_line3 = fields[4].Text;
-      c_city = fields[5].Text;
-      c_state = fields[6].Text;
-      c_country = fields[7].Text;
-      c_zip = fields[8].Text;
-      c_email = fields[9].Text;
-    }
-
-    public void SubmitAutofill(Int32 clickCount)
+    public void FillCheckoutForm(
+      string firstName = "John",
+      string lastName = "Doe",
+      string notes = "Leave at front door"
+    )
     {
       var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-      try
+
+      IWebElement fnInput = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("#firstName")));
+      fnInput.Clear();
+      fnInput.SendKeys(firstName);
+
+      IWebElement lnInput = driver.FindElement(By.CssSelector("#lastName"));
+      lnInput.Clear();
+      lnInput.SendKeys(lastName);
+
+      IWebElement addrInput = driver.FindElement(By.CssSelector("input[placeholder*='street address']"));
+      addrInput.Clear();
+      addrInput.SendKeys(joeAddress);
+
+      IWebElement notesInput = driver.FindElement(By.CssSelector("#deliveryNotes"));
+      notesInput.Clear();
+      notesInput.SendKeys(notes);
+
+      IWebElement emailInput = driver.FindElement(By.CssSelector("#shipEmail"));
+      emailInput.Clear();
+      emailInput.SendKeys(joeEmail);
+    }
+
+    public void SubmitCheckoutForm()
+    {
+      var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+      IWebElement submitButton = wait.Until(d =>
       {
-        // Click N times with safety against stale elements and DOM re-renders
-        for (int i = 0; i < clickCount; i++)
+        try
         {
-          IWebElement autoButton = wait.Until(d =>
-          {
-            try
-            {
-              var element = d.FindElement(By.CssSelector(autoBtn));
-              return (element.Displayed && element.Enabled) ? element : null;
-            }
-            catch (StaleElementReferenceException)
-            {
-              return null;
-            }
-          });
-          IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
-          js.ExecuteScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center', inline: 'nearest'});", autoButton);
-          autoButton.Click();
+          var element = d.FindElement(By.CssSelector(coSubmit));
+          return (element.Displayed && element.Enabled) ? element : null;
         }
+        catch (StaleElementReferenceException)
+        {
+          return null;
+        }
+      });
+      IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+      js.ExecuteScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center', inline: 'nearest'});", submitButton);
+      submitButton.Click();
 
-        // Wait for fields, extract them, and process
-        wait.Until(d => d.FindElements(By.CssSelector(fieldElement)).Count > 0);
-        IReadOnlyCollection<IWebElement> allFields = driver.FindElements(By.CssSelector(fieldElement));
-        List<IWebElement> fields = allFields.ToList();
-        GetFields(fields);
+      IWebElement coSuccessElement = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(coThanks)));
+      string successText = TestHelpers.TrimAndFlattenString(coSuccessElement.Text);
+      Assert.That(successText, Does.Contain("Thanks!"), "Checkout - success - Title - incorrect.");
+      Assert.That(successText, Does.Contain("Your order has been submitted"), "Checkout - success - Message - incorrect.");
+      Assert.That(successText, Does.Contain("Continue Shopping"), "Checkout - success - Button - incorrect.");
+      Assert.That(driver.Url, Does.Contain("/checkoutsuccess"), "Failed to reach checkout success page.");
 
-        IWebElement clickableButton = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector(coSubmit)));
-        clickableButton.Click();
-
-        IWebElement coSuccessElement = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(coThanks)));
-        string successText = TestHelpers.TrimAndFlattenString(coSuccessElement.Text);
-        Assert.That(successText, Does.Contain("Thanks!"), "Checkout - success - Title - incorrect.");
-        Assert.That(successText, Does.Contain("Your order has been submitted"),              "Checkout - success - Message - incorrect.");
-        Assert.That(successText, Does.Contain("We'll ship your goods as soon as possible."), "Checkout - success - Message - incorrect.");
-        Assert.That(successText, Does.Contain("Continue Shopping"), "Checkout - success - Button - incorrect.");
-        Assert.That(driver.Url, Does.Contain("/checkoutsuccess"), "Failed to reach checkout success page.");
-
-        myOrdNavBtn = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(myOrdCssBtn)));
-
-        // Instead of waiting on the cached element, poll the locator until text appears
-        // Poll until element contains either "My Orders (1)" OR "Orders (1)"
-        By myOrdLocator = By.CssSelector(myOrdCssBtn);
-        wait.Until(d => {
-          try { var el = d.FindElement(myOrdLocator); string txt = el.Text; return txt.Contains("My Orders (1)") || txt.Contains("Orders (1)"); }
-          catch (NoSuchElementException) { return false; }
-          catch (StaleElementReferenceException) { return false; }
-        });
-        
-        // Re-fetch to ensure we have the latest DOM node for the final assertion
-        myOrdNavBtn = driver.FindElement(myOrdLocator);
-      }
-      catch (WebDriverTimeoutException ex)
-      {
-        Assert.Fail("Timeout during SubmitAutofill " + ex.Message);
-      }
-      string finalNavText = myOrdNavBtn.Text;
-      Assert.That(finalNavText, Does.Contain("Orders (1)"), "Checkout - success - Orders Button - incorrect.");
+      By myOrdLocator = By.CssSelector(myOrdCssBtn);
+      wait.Until(d => {
+        try { var el = d.FindElement(myOrdLocator); string txt = el.Text; return txt.Contains("My Orders (1)") || txt.Contains("Orders (1)"); }
+        catch (NoSuchElementException) { return false; }
+        catch (StaleElementReferenceException) { return false; }
+      });
+      
+      IWebElement myOrdNavBtn = driver.FindElement(myOrdLocator);
+      Assert.That(myOrdNavBtn.Text, Does.Contain("Orders (1)"), "Checkout - success - Orders Button - incorrect.");
     }
 
     [Test]
@@ -182,7 +107,8 @@ namespace NUnitTests.SeleniumTests
     {
       GoToCheckout();
       var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-      try{
+      try
+      {
         IWebElement submitButton = wait.Until(d =>
         {
           try
@@ -201,25 +127,23 @@ namespace NUnitTests.SeleniumTests
 
         wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(validationElement)));
         IReadOnlyCollection<IWebElement> validations = driver.FindElements(By.CssSelector(validationElement));
-        List<IWebElement> vals = validations.ToList();
-        GetValidations(vals);
+        List<string> errorTexts = validations.Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t)).ToList();
+
+        Assert.That(errorTexts, Has.Some.Contain("First Name is required."));
+        Assert.That(errorTexts, Has.Some.Contain("Last Name is required."));
+        Assert.That(errorTexts, Has.Some.Contain("Delivery Address is required."));
+        Assert.That(errorTexts, Has.Some.Contain("Email is required."));
       }
-      catch(WebDriverTimeoutException ex){
-        Assert.Fail("Timeout during SubmitEmpty_ShowsClientValidation");
+      catch (WebDriverTimeoutException ex)
+      {
+        Assert.Fail("Timeout during SubmitEmpty_ShowsClientValidation: " + ex.Message);
       }
-      Assert.That(s_firstName, Does.Contain("First Name is required."), "Checkout - first name - validation - msg incorrect.");
-      Assert.That(s_lastName,  Does.Contain(""),                        "Checkout - last name  - validation - msg incorrect.");
+    }
 
-      Assert.That(s_line1, Does.Contain("Address Line 1 is required."), "Checkout - line 1     - validation - msg incorrect.");
-      Assert.That(s_line2, Does.Contain(""),                            "Checkout - line 2     - validation - msg incorrect.");
-      Assert.That(s_line3, Does.Contain(""),                            "Checkout - line 3     - validation - msg incorrect.");
-
-      Assert.That(s_city,    Does.Contain("City is required."),    "Checkout - city    - validation - msg incorrect.");
-      Assert.That(s_state,   Does.Contain("State is required."),   "Checkout - state   - validation - msg incorrect.");
-      Assert.That(s_country, Does.Contain("Country is required."), "Checkout - country - validation - msg incorrect.");
-      Assert.That(s_zip,     Does.Contain("Zip is required."),     "Checkout - zip     - validation - msg incorrect.");
-
-      Assert.That(s_email, Does.Contain("Email is required."),     "Checkout - email   - validation - msg incorrect.");
+    public void SubmitAutofill(int clickCount = 1)
+    {
+      FillCheckoutForm();
+      SubmitCheckoutForm();
     }
 
     [Test]

@@ -33,8 +33,41 @@
   background-image: linear-gradient(270deg, #ffffffbd, #ffffff00);
 }
 
+.checkoutLines .checkoutInputs{
+  /* border: 2px dashed blue; */
+}
+.checkoutLines .checkoutInputs .checkoutLabels{
+  /* border: 2px dashed violet; */
+  width: 125px;
+  font-size: 15px;
+}
+
+.checkoutLines .checkoutInputs .checkoutLabels.deliv-notes{
+  /* Make the "Delivery Notes" label appear text aligned top left of its containing element */
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+
+  /* border: 2px dashed orange; */
+  font-weight: 400;
+  font-size: 13.5px;
+  width: 135px;
+}
+
+
+.checkoutLines .checkoutInputs textarea.deliv-notes{
+  min-height: 110px;
+  /* border: 4px dashed red; */
+}
+
 .checkoutSubmitBtnGroup .btn {
   font-size: 14px;
+}
+
+.delivery-summary-strip .delivery-col-divider {
+  border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+  padding-bottom: 1rem;
 }
 
 @media (min-width: 370px) {
@@ -72,6 +105,11 @@
 /* ================================================= */
 
 @media (min-width: 768px) {
+  .delivery-summary-strip .delivery-col-divider {
+    border-bottom: 0 !important;
+    border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+    padding-bottom: 0 !important;
+  }
 }
 
 /* ================================================= */

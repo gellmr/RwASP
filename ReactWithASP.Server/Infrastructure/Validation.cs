@@ -46,4 +46,36 @@ namespace ReactWithASP.Server.Infrastructure
       return true;
     }
   }
+
+  public static class RegionValidation
+  {
+    public static bool IsInRegionCoverage(double lat, double lng, string? regionBoundsStr = null)
+    {
+      if (!string.IsNullOrWhiteSpace(regionBoundsStr) && regionBoundsStr.StartsWith("rect:"))
+      {
+        double minLon = 0;
+        double minLat = 0;
+        double maxLon = 0;
+        double maxLat = 0;
+        try
+        {
+          var raw = regionBoundsStr.Replace("rect:", "").Split(',');
+          if (raw.Length == 4 &&
+              double.TryParse(raw[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsedMinLon) &&
+              double.TryParse(raw[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsedMinLat) &&
+              double.TryParse(raw[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsedMaxLon) &&
+              double.TryParse(raw[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsedMaxLat))
+          {
+            minLon = parsedMinLon;
+            minLat = parsedMinLat;
+            maxLon = parsedMaxLon;
+            maxLat = parsedMaxLat;
+          }
+        }
+        catch { }
+        return lng >= minLon && lng <= maxLon && lat >= minLat && lat <= maxLat; // apply restriction
+      }
+      return true; // no restriction
+    }
+  }
 }

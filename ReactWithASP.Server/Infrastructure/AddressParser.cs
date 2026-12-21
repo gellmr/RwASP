@@ -100,15 +100,11 @@ namespace ReactWithASP.Server.Infrastructure
 
     public static Address ToAddress(MyAddressDto dto)
     {
+      string src = string.Join(", ", new[] { dto.Line1, dto.Line2, dto.Line3, dto.City, dto.State, dto.Country, dto.Zip }.Where(s => !string.IsNullOrWhiteSpace(s)));
       return new Address
       {
-        Line1 = dto.Line1,
-        Line2 = dto.Line2,
-        Line3 = dto.Line3,
-        City = dto.City,
-        State = dto.State,
-        Country = dto.Country,
-        Zip = dto.Zip
+        SourceAddress = src,
+        GotGeo = false
       };
     }
   }
@@ -175,7 +171,7 @@ namespace ReactWithASP.Server.Infrastructure
       }
 
       var stateMatch = stateRegex.Matches(address).LastOrDefault();
-      if (stateMatch.Success)
+      if (stateMatch != null && stateMatch.Success)
       {
         dto.State = stateMatch.Value.ToUpper();
       }

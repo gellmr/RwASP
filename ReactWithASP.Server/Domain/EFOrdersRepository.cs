@@ -42,24 +42,36 @@ namespace ReactWithASP.Server.Domain
         if (order.ShipAddressID == null){
           // Create
           dbOrder.ShipAddress = order.ShipAddress; // Allow database to auto assign dbOrder.ShipAddressID
-          context.Entry(dbOrder.ShipAddress).State = EntityState.Added;
+          if (dbOrder.ShipAddress != null)
+          {
+            context.Entry(dbOrder.ShipAddress!).State = EntityState.Added;
+          }
         }
         else{
           // Update
           dbOrder.ShipAddress = order.ShipAddress;
-          context.Entry(dbOrder.ShipAddress).State = EntityState.Modified;
+          if (dbOrder.ShipAddress != null)
+          {
+            context.Entry(dbOrder.ShipAddress!).State = EntityState.Modified;
+          }
           dbOrder.ShipAddressID = order.ShipAddressID;
         }
 
         if (order.BillAddressID == null){
           // Create
           dbOrder.BillAddress = order.BillAddress; // Allow database to auto assign dbOrder.BillAddressID
-          context.Entry(dbOrder.BillAddress).State = EntityState.Added;
+          if (dbOrder.BillAddress != null)
+          {
+            context.Entry(dbOrder.BillAddress!).State = EntityState.Added;
+          }
         }
         else{
           // Update
           dbOrder.BillAddress = order.BillAddress;
-          context.Entry(dbOrder.BillAddress).State = EntityState.Modified;
+          if (dbOrder.BillAddress != null)
+          {
+            context.Entry(dbOrder.BillAddress!).State = EntityState.Modified;
+          }
           dbOrder.BillAddressID = order.BillAddressID;
         }
         

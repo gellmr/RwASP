@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using ReactWithASP.Server.Domain;
 using ReactWithASP.Server.Domain.Abstract;
 using ReactWithASP.Server.Infrastructure;
+using ReactWithASP.Server.Services;
 using System.Runtime;
 
 // -------------------------------------------------------------
@@ -35,6 +36,8 @@ builder.Services.AddDbContext<StoreContext>(options =>
               maxRetryDelay: TimeSpan.FromSeconds(30),
               errorNumbersToAdd: null); // You can specify specific error numbers here
         })
+        .ConfigureWarnings(warnings =>
+            warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
 );
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options => { 
@@ -84,6 +87,9 @@ builder.Services.AddHttpClient<RandomUserMeApiClient>(client =>{
   client.BaseAddress = new Uri(RandomUserMeApiClient.BaseAddress);
   client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
+
+builder.Services.AddHttpClient<IGoogleOidcTokenService, GoogleOidcTokenService>();
+builder.Services.AddHttpClient<IOsrmService, OsrmService>();
 
 // DI declarations
 builder.Services.AddScoped<IOrdersRepository, EFOrdersRepository>();

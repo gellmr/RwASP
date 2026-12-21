@@ -23,6 +23,7 @@ import AdminLayout from "@/Admin/AdminLayout.jsx";
 import AdminOrders from "@/Admin/AdminOrders.jsx";
 import AdminOrder from "@/Admin/AdminOrder.jsx";
 import AdminProducts from "@/Admin/AdminProducts.jsx";
+import AdminDeliveryRuns from "@/Admin/AdminDeliveryRuns.jsx";
 import AdminUserAccounts from "@/Admin/AdminUserAccounts.jsx";
 import AdminUserEdit from "@/Admin/AdminUserEdit.jsx";
 import AdminUserOrders from "@/Admin/AdminUserOrders.jsx";
@@ -45,6 +46,7 @@ createRoot(document.getElementById('root')).render(
           </Route>
 
           <Route element={<AdminLayout />}>
+            <Route path="/admin/delivery" element={<AdminDeliveryRuns />} />
             <Route path="/admin/orders/:page?" element={<AdminOrders />} />
             <Route path="/admin/order/:orderid?" element={<AdminOrder />} />
             <Route path="/admin/products" element={<AdminProducts />} />
@@ -52,8 +54,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="/admin/:usertype/:idval/edit" element={<AdminUserEdit />} />
             <Route path="/admin/:usertype/:idval/orders" element={<AdminUserOrders />} />
             <Route path="/admin/user/:userid/payments" element={<AdminUserPayments />} />
-            <Route path="/admin/bi"   element={<AdminBi />} />
-            <Route path="/admin/hist" element={<AdminHist />} />
+            <Route path="/admin/bi"   element={<AdminProducts />} />
+            <Route path="/admin/hist" element={<AdminProducts />} />
           </Route>
 
           <Route element={<ShopLayout />}>

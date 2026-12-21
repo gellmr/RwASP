@@ -4,9 +4,15 @@
 FROM node:20 AS build-client
 WORKDIR /app/reactwithasp.client
 
-# Pass the Google Client ID as a build argument into Vite
+# Pass the Google Client ID, Geoapify Key, and Carto Key as build arguments into Vite
 ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+ARG VITE_GEOAPIFY_API_KEY
+ENV VITE_GEOAPIFY_API_KEY=$VITE_GEOAPIFY_API_KEY
+ARG VITE_CARTO_API_KEY
+ENV VITE_CARTO_API_KEY=$VITE_CARTO_API_KEY
+ARG VITE_REGION_BOUNDS
+ENV VITE_REGION_BOUNDS=$VITE_REGION_BOUNDS
 
 # Copy package.json and install dependencies
 COPY reactwithasp.client/package*.json ./

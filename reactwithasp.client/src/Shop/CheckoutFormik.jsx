@@ -1,37 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
-import { nullOrUndefined, isNullOrEmpty } from '@/MgUtility.js';
-import { checkoutAutofill, checkoutValuesfill } from '@/Autofill.js';
+import { nullOrUndefined } from '@/MgUtility.js';
 import { axiosInstance } from '@/axiosDefault.jsx';
 import InputGroup from 'react-bootstrap/InputGroup';
+import Alert from 'react-bootstrap/Alert';
+import AddressAutocompleteInput from './AddressAutocompleteInput.jsx';
 
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from "react-router";
 import { clearCart } from '@/features/cart/cartSlice.jsx'
 import { setGuest } from '@/features/login/loginSlice.jsx'
-import { useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const validationSchema = Yup.object({
-  firstName:  Yup.string().min( 2, 'First Name must be at least 2 characters long.').required('First Name is required.')
-  ,lastName:  Yup.string().min( 2, 'Last Name must be at least 2 characters long.')
-  ,shipLine1: Yup.string().min( 2, 'Address Line 1 must be at least 2 characters long.').required('Address Line 1 is required.')
-  //,shipLine2: Yup.string().min( 2, 'Address Line 2 must be at least 2 characters long.')
-  //,shipLine3: Yup.string().min( 2, 'Address Line 3 must be at least 2 characters long.')
-  ,shipCity:    Yup.string().min(2, 'City must be at least 2 characters long.').required(    'City is required.')
-  ,shipState:   Yup.string().min(2, 'State must be at least 2 characters long.').required(   'State is required.')
-  ,shipCountry: Yup.string().min(2, 'Country must be at least 2 characters long.').required( 'Country is required.')
-  ,shipZip:     Yup.string().min(4, 'Zip must be at least 4 characters long.').required(     'Zip is required.')
-  ,shipEmail:   Yup.string().email( 'Invalid email format.').required('Email is required.')
+  firstName:  Yup.string().min( 2, 'First Name must be at least 2 characters long.').required('First Name is required.'),
+  lastName:   Yup.string().min( 2, 'Last Name must be at least 2 characters long.').required('Last Name is required.'),
+  deliveryAddress: Yup.string().min(3, 'Delivery Address is required.').required('Delivery Address is required.'),
+  deliveryNotes: Yup.string()
+    .max(500, 'Delivery Notes cannot exceed 500 characters.')
+    .matches(/^[A-Za-z0-9\s\-\.\,\(\)\:\/\!\?\#\'\"\;\&\%\n\r]*$/, 'Delivery notes contain invalid characters.'),
+  shipEmail:  Yup.string().email( 'Invalid email format.').required('Email is required.')
 });
 
 const CheckoutFormik = () =>
 {
   const dispatch = useDispatch();
   let navigate = useNavigate();
-
-  const [autoFillIdx, setAutoFillIdx] = useState(0);
+  const [submitError, setSubmitError] = useState(null);
 
   const cart = useSelector(state => state.cart.cartLines);
 
@@ -55,37 +50,17 @@ const CheckoutFormik = () =>
   const initVals = {
     firstName: nullOrUndefined(_firstname) ? '' : _firstname,
     lastName:  nullOrUndefined(_lastname)  ? '' : _lastname,
-    shipLine1: '',
-    shipLine2: '',
-    shipLine3: '',
-    shipCity: '',
-    shipState: '',
-    shipCountry: '',
-    shipZip: '',
+    deliveryAddress: '',
+    gotGeo: false,
+    formattedAddress: '',
+    sourceAddress: '',
+    latitude: null,
+    longitude: null,
+    confidence: null,
+    deliveryNotes: '',
     shipEmail: nullOrUndefined(_email) ? '' : _email,
   };
 
-  const useAutoFill = (nullOrUndefined(myUserId)) ? true : false;
-
-
-  const autoFill = async function ()
-  {
-    // Clicked the autofill button.
-    if (useAutoFill) {
-      let reset = checkoutAutofill(formik, autoFillIdx); let i = reset ? 0 : autoFillIdx + 1; setAutoFillIdx(i);
-    } else {
-      checkoutValuesfill(formik, initVals);
-    }
-    try
-    {
-      const formikErrors = formik.errors;
-      if (Object.keys(formikErrors).length > 0) {
-        console.error("Autofill resulted in errors.");
-      }
-    } catch (error) {
-      console.error("An unexpected error occurred during validation:", error);
-    }
-  }
 
   const markAllFieldsAsTouched = (values, setTouched) => {
     const touchedFields = Object.keys(values).reduce((acc, key) => {
@@ -100,7 +75,6 @@ const CheckoutFormik = () =>
     e.preventDefault(); // Dont submit yet. Run Formik validation...
     formik.validateForm().then(errors => {
       if (Object.keys(errors).length > 0) {
-        //formik.setTouched({ firstName: true, email: true }); 
         markAllFieldsAsTouched(formik.values, formik.setTouched); // Fields must be touched so Formik will display errors.
         return;
       }
@@ -113,9 +87,7 @@ const CheckoutFormik = () =>
 
   const formikErr = function (formik, fieldName) {
     if (nullOrUndefined(formik) || nullOrUndefined(formik.touched) || nullOrUndefined(formik.errors)) {
-      return (
-        <></>
-      );
+      return <></>;
     }
     return (
       <div className="error">
@@ -124,12 +96,50 @@ const CheckoutFormik = () =>
     );
   }
 
+  const handleSelectSuggestion = (selected) => {
+    formik.setValues({
+      ...formik.values,
+      gotGeo: true,
+      deliveryAddress: selected.deliveryAddress,
+      formattedAddress: selected.formattedAddress,
+      sourceAddress: '',
+      latitude: selected.latitude,
+      longitude: selected.longitude,
+      confidence: selected.confidence
+    });
+  };
+
+  const handleClearAddress = () => {
+    formik.setValues({
+      ...formik.values,
+      gotGeo: false,
+      deliveryAddress: '',
+      formattedAddress: '',
+      sourceAddress: '',
+      latitude: null,
+      longitude: null,
+      confidence: null
+    });
+  };
+
+  const handleInputMutate = (val) => {
+    formik.setValues({
+      ...formik.values,
+      gotGeo: false,
+      deliveryAddress: val,
+      formattedAddress: '',
+      sourceAddress: val,
+      latitude: null,
+      longitude: null,
+      confidence: null
+    });
+  };
+
   const formik = useFormik({
     initialValues: initVals,
     validationSchema: validationSchema,
     onSubmit: async (values) =>
     {
-      // This function will only be called if validation passes
       try {
         const url = window.location.origin + "/api/checkout/submit";
         const jsonData = { cart: structuredClone(cart), ...values };
@@ -146,22 +156,31 @@ const CheckoutFormik = () =>
           }));
         }
         await dispatch(clearCart());
-        navigate("/checkoutsuccess");
+        const orderId = response.data?.orderId;
+        navigate(orderId ? `/checkoutsuccess?orderId=${orderId}` : "/checkoutsuccess");
       } catch (error) {
-        console.error('Error:', error);
-      } finally {
-        console.log('Complete');
+        console.error('Error submitting order:', error);
+        const errMsg = error.response?.data?.message || (typeof error.response?.data === 'string' ? error.response?.data : 'Failed to submit order. Please check your inputs.');
+        setSubmitError(errMsg);
       }
     },
   });
 
   const formikTextInput = function (fieldName, displayText, fieldType = "text") {
     const val = nullOrUndefined(formik.values[fieldName]) ? '' : formik.values[fieldName];
+
     return (
       <>
-        <InputGroup className="mb-1">
-          <span className="input-group-text">{displayText}</span>
-          <input className="form-control" id={fieldName} name={fieldName} type={fieldType} onChange={formik.handleChange} value={val} />
+        <InputGroup className="mb-1 checkoutInputs">
+          <span className="input-group-text checkoutLabels">{displayText}</span>
+          <input
+            className="form-control"
+            id={fieldName}
+            name={fieldName}
+            type={fieldType}
+            onChange={formik.handleChange}
+            value={val}
+          />
         </InputGroup>
         <div className="mb-1 text-center">
           {formikErr(formik, fieldName)}
@@ -170,36 +189,50 @@ const CheckoutFormik = () =>
     );
   }
 
-  const autoFillTooltip = (props) => (
-    <Tooltip id="button-tooltip" {...props}>
-      Click to autofill the form with some generated test values
-    </Tooltip>
-  );
-
   return (
     <form onSubmit={validateBeforeSubmit}>
+      {submitError && <Alert variant="danger" className="mb-3">{submitError}</Alert>}
       {formikTextInput('firstName', "First Name")}
       {formikTextInput('lastName', "Last Name")}
 
-      {formikTextInput('shipLine1', "Line 1")}
-      {formikTextInput('shipLine2', "Line 2")}
-      {formikTextInput('shipLine3', "Line 3")}
+      {/* Geoapify Address Autocomplete text input */}
+      <AddressAutocompleteInput
+        formik={formik}
+        onSelectSuggestion={handleSelectSuggestion}
+        onClearAddress={handleClearAddress}
+        onMutateInput={handleInputMutate}
+      />
+      <div className="mb-1 text-center">
+        {formikErr(formik, 'deliveryAddress')}
+      </div>
 
-      {formikTextInput('shipCity',    "City")}
-      {formikTextInput('shipState',   "State")}
-      {formikTextInput('shipCountry', "Country")}
-      {formikTextInput('shipZip',     "Zip")}
+      {/* Delivery Notes Textarea Input (max 500 chars) */}
+      <InputGroup className="checkoutInputs">
+        <span className="input-group-text checkoutLabels deliv-notes">
+          Delivery Notes
+          &nbsp;
+          <i className="bi bi-pen"></i>
+        </span>
+        <textarea
+          className="form-control deliv-notes"
+          id="deliveryNotes"
+          name="deliveryNotes"
+          rows={3}
+          maxLength={500}
+          placeholder="e.g. Driver instructions (unit/suite details... use key under pot plant... beware of dog)"
+          onChange={formik.handleChange}
+          value={formik.values.deliveryNotes || ''}
+        />
+      </InputGroup>
+
+      <div className="mb-1 text-center">
+        {formikErr(formik, 'deliveryNotes')}
+      </div>
+
       {formikTextInput('shipEmail', "Email", "email")}
 
-      <div role="group" className="checkoutSubmitBtnGroup btn-group">
-      
-        <OverlayTrigger placement="top" delay={{ show: 50, hide: 400 }} overlay={autoFillTooltip}>
-          <button type="button" className="btn btn btn-light" onClick={autoFill}>
-            <i className="bi bi-list-check"></i>&nbsp;Autofill
-          </button>
-        </OverlayTrigger>
-
-        <button type="submit" className="btn btn-primary btn btn-success">Complete Order</button>
+      <div role="group" className="checkoutSubmitBtnGroup btn-group w-100 mt-2">
+        <button type="submit" className="btn btn-primary btn-success w-100 py-2 fs-5">Complete Order</button>
       </div>
 
     </form>

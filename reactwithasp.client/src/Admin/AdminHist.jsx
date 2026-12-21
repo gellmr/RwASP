@@ -72,7 +72,8 @@ const AdminHist = () =>
 
   return (
     <div className="row">
-      <div className="col-sm-12 adminCont adminParallax">
+      <div className="col-sm-2"></div>
+      <div className="col-sm-8 adminCont adminParallax">
         <div className="row">
           <div className="col-12">
             <AdminTitleBar titleText="Historical Sales" construction={false} />
@@ -85,6 +86,7 @@ const AdminHist = () =>
           </div>
         </div>
       </div>
+      <div className="col-sm-2"></div>
     </div>
   );
 }
