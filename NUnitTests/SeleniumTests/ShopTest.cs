@@ -203,9 +203,10 @@ namespace NUnitTests.SeleniumTests
 
     public void ShouldSee_VipUser_BottleOrdBacklog()
     {
-      // The user is now 'user111' (AccountType 'User') because of the order merging feature.
-      string? expectedText = "User user-111@gmail.com 0.00 20.00 1 Drink Bottle OrderPlaced";
-      Assert.That(backlogRow1TextResult, Does.Contain("user111"),    "VipUser_BottleOrdBacklog - row 1 text - incorrect.");
+      // Formerly ---> The user became 'user111' (AccountType 'User') because of the order merging feature. This is now dewired.
+      // Should be whatever the user typed...
+      string? expectedText = "Guest " + joeEmail + " 0.00 20.00 1 Drink Bottle OrderPlaced";
+      Assert.That(backlogRow1TextResult, Does.Contain("John Doe"),    "VipUser_BottleOrdBacklog - row 1 text - incorrect.");
       Assert.That(backlogRow1TextResult, Does.Contain(expectedText), "VipUser_BottleOrdBacklog - row 1 text - incorrect.");
     }
 

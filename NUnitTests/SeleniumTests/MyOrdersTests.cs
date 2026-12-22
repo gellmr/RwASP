@@ -47,6 +47,8 @@ namespace NUnitTests.SeleniumTests
       // Login as VIP... Should see (VIP user) Drink Bottle order in Backlog
       GoToLoginPage();
       LoginAsVip();
+      GoToOrdersBacklogPage();
+      GetBacklogRow1Text();
       ShouldSee_VipUser_BottleOrdBacklog();
     }
   }
