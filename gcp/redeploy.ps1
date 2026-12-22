@@ -39,6 +39,9 @@ $GeoapifyApiKey = $null
 $CartoApiKey = $null
 $OsrmServiceUrl = $null
 $RegionBounds = $null
+$WarehouseAddress = $null
+$WarehouseLat     = $null
+$WarehouseLng     = $null
 
 $VipPassword     = $null
 $VipUserName     = $null
@@ -60,6 +63,9 @@ $matchGeoKey = $secretsContent | Select-String -Pattern "^GEOAPIFY_API_KEY=(.*)$
 $matchCartoKey = $secretsContent | Select-String -Pattern "^CARTO_API_KEY=(.*)$"
 $matchOsrmUrl = $secretsContent | Select-String -Pattern "^OSRM_SERVICE_URL=(.*)$"
 $matchRegionBounds = $secretsContent | Select-String -Pattern "^REGION_BOUNDS=(.*)$"
+$matchWhAddress = $secretsContent | Select-String -Pattern "^WAREHOUSE_ADDRESS=(.*)$"
+$matchWhLat     = $secretsContent | Select-String -Pattern "^WAREHOUSE_LAT=(.*)$"
+$matchWhLng     = $secretsContent | Select-String -Pattern "^WAREHOUSE_LNG=(.*)$"
 
 $matchVipPw    = $secretsContent | Select-String -Pattern "^Authentication__VIP__Password=(.*)$"
 $matchVipUser  = $secretsContent | Select-String -Pattern "^Authentication__VIP__UserName=(.*)$"
@@ -75,6 +81,9 @@ if ($matchGeoKey) { $GeoapifyApiKey = $matchGeoKey.Matches.Groups[1].Value.Trim(
 if ($matchCartoKey) { $CartoApiKey = $matchCartoKey.Matches.Groups[1].Value.Trim() }
 if ($matchOsrmUrl) { $OsrmServiceUrl = $matchOsrmUrl.Matches.Groups[1].Value.Trim() }
 if ($matchRegionBounds) { $RegionBounds = $matchRegionBounds.Matches.Groups[1].Value.Trim() }
+if ($matchWhAddress) { $WarehouseAddress = $matchWhAddress.Matches.Groups[1].Value.Trim() }
+if ($matchWhLat)     { $WarehouseLat     = $matchWhLat.Matches.Groups[1].Value.Trim() }
+if ($matchWhLng)     { $WarehouseLng     = $matchWhLng.Matches.Groups[1].Value.Trim() }
 
 if ($matchVipPw)    { $VipPassword     = $matchVipPw.Matches.Groups[1].Value.Trim() }
 if ($matchVipUser)  { $VipUserName     = $matchVipUser.Matches.Groups[1].Value.Trim() }
@@ -120,7 +129,7 @@ Write-Host "`n[1/2] Submitting build to Google Cloud Build..." -ForegroundColor 
 $RootPath = Resolve-Path "$PSScriptRoot\.."
 gcloud builds submit "$RootPath" `
   --config "$RootPath\gcp\cloudbuild.yaml" `
-  --substitutions="^#^_IMAGE_TAG=$ImageTag#_VITE_GOOGLE_CLIENT_ID=$GoogleClientId#_VITE_GEOAPIFY_API_KEY=$GeoapifyApiKey#_VITE_CARTO_API_KEY=$CartoApiKey#_VITE_REGION_BOUNDS=$RegionBounds"
+  --substitutions="^#^_IMAGE_TAG=$ImageTag#_VITE_GOOGLE_CLIENT_ID=$GoogleClientId#_VITE_GEOAPIFY_API_KEY=$GeoapifyApiKey#_VITE_CARTO_API_KEY=$CartoApiKey#_VITE_REGION_BOUNDS=$RegionBounds#_VITE_WAREHOUSE_LAT=$WarehouseLat#_VITE_WAREHOUSE_LNG=$WarehouseLng#_VITE_WAREHOUSE_ADDRESS=$WarehouseAddress"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Cloud Build failed!"
