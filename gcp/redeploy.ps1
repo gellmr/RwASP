@@ -88,7 +88,6 @@ if ([string]::IsNullOrWhiteSpace($DbPassword) -or [string]::IsNullOrWhiteSpace($
     exit 1
 }
 
-# 2. Build the database connection string
 # 2. Fetch the SQL Public IP and build connection string
 Write-Host "Fetching Cloud SQL public IP..."
 $SqlIp = gcloud sql instances describe $SqlInstanceName --format="value(ipAddresses[0].ipAddress)"
@@ -121,7 +120,7 @@ Write-Host "`n[1/2] Submitting build to Google Cloud Build..." -ForegroundColor 
 $RootPath = Resolve-Path "$PSScriptRoot\.."
 gcloud builds submit "$RootPath" `
   --config "$RootPath\gcp\cloudbuild.yaml" `
-  --substitutions="_IMAGE_TAG=$ImageTag,_VITE_GOOGLE_CLIENT_ID=$GoogleClientId,_VITE_GEOAPIFY_API_KEY=$GeoapifyApiKey,_VITE_CARTO_API_KEY=$CartoApiKey,_VITE_REGION_BOUNDS=$RegionBounds"
+  --substitutions="^#^_IMAGE_TAG=$ImageTag#_VITE_GOOGLE_CLIENT_ID=$GoogleClientId#_VITE_GEOAPIFY_API_KEY=$GeoapifyApiKey#_VITE_CARTO_API_KEY=$CartoApiKey#_VITE_REGION_BOUNDS=$RegionBounds"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Cloud Build failed!"
@@ -133,7 +132,7 @@ gcloud run deploy $ServiceName `
   --image $ImageTag `
   --region $Region `
   --allow-unauthenticated `
-  --set-env-vars="ConnectionStrings__StoreContext=$ConnectionString,Authentication__Google__ClientId=$GoogleClientId,Authentication__Google__ClientSecret=$GoogleClientSecret,GCP__StorageBucketName=$BucketName,RUN_MIGRATIONS=true,Authentication__VIP__Password=$VipPassword,Authentication__VIP__UserName=$VipUserName,Authentication__VIP__Email=$VipEmail,Authentication__VIP__Id=$VipId,Authentication__VIP__PasswordHash=$VipPasswordHash,Authentication__VIP__PhoneNumber=$VipPhoneNumber,OSRM_SERVICE_URL=$OsrmServiceUrl,VITE_REGION_BOUNDS=$RegionBounds"
+  --set-env-vars="^#^ConnectionStrings__StoreContext=$ConnectionString#Authentication__Google__ClientId=$GoogleClientId#Authentication__Google__ClientSecret=$GoogleClientSecret#GCP__StorageBucketName=$BucketName#RUN_MIGRATIONS=true#Authentication__VIP__Password=$VipPassword#Authentication__VIP__UserName=$VipUserName#Authentication__VIP__Email=$VipEmail#Authentication__VIP__Id=$VipId#Authentication__VIP__PasswordHash=$VipPasswordHash#Authentication__VIP__PhoneNumber=$VipPhoneNumber#OSRM_SERVICE_URL=$OsrmServiceUrl#VITE_REGION_BOUNDS=$RegionBounds"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Cloud Run deploy failed!"
