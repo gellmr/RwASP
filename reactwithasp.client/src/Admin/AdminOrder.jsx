@@ -113,6 +113,7 @@ function AdminOrder ()
     const billAddy = nullOrUndefined(bill) ? "" : (
       (bill === shipAddy) ? "(same as shipping address)" : bill
     );
+    const notes = myOrd.shipAddress?.deliveryNotes || myOrd.shippingAddress?.deliveryNotes || myOrd.deliveryNotes || '';
 
     return (
       <>
@@ -170,7 +171,12 @@ function AdminOrder ()
                 <Col xs={5}>Account Type:</Col>      <Col xs={7}>{myOrd.accountType}</Col>
               </Row>
 
+
               <Row className='border-top pt-2 mt-2'>
+                <Col xs={5}>Delivery Notes:</Col> <Col xs={7}>{notes}</Col>
+              </Row>
+
+              <Row>
                 <Col xs={5}>Shipping Address:</Col> <Col xs={7}>{shipAddy}</Col>
               </Row>
 
