@@ -237,6 +237,12 @@
   padding: 2px 4px;
   border-radius: 4px;
   font-size: inherit;
+  
+  /* border: 1px dashed gainsboro; */
+  min-width: 80px;
+  background-position: right 4px center;
+  text-align: center;
+  padding-right: 19px;
 }
 #adminLayout .adminDeliveryRuns select.delRunStatusSelect option{
   color: black;
