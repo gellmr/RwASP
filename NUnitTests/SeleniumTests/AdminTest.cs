@@ -17,6 +17,7 @@ namespace NUnitTests.SeleniumTests
 
     public string? vipUsername;
     public string? vipPassword;
+    public string? vipEmail;
 
     public const string? custAccsNavBtnCss = "#adminLayout nav#navBar .inlineLinks a.useResponsiveLink.mid[href=\"/admin/useraccounts\"]";
     public const string? custAccsPageTitleCss = ".adminCont h4.adminTitleBar";
@@ -38,6 +39,7 @@ namespace NUnitTests.SeleniumTests
       try{
         vipUsername = TestConfiguration.Config.GetSection("Authentication:VIP:UserName").Value;
         vipPassword = TestConfiguration.Config.GetSection("Authentication:VIP:Password").Value;
+        vipEmail    = TestConfiguration.Config.GetSection("Authentication:VIP:Email").Value;
       }
       catch (Exception){
         throw; // Configuration not available
@@ -102,7 +104,17 @@ namespace NUnitTests.SeleniumTests
       try
       {
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-        IWebElement ordersNavBtn = wait.Until(d => d.FindElements(By.CssSelector("#adminLayout nav#navBar a[href*=\"/admin/orders\"]")).FirstOrDefault(e => e.Displayed));
+
+        IWebElement ordersNavBtn = wait.Until(d => {
+          try {
+            var matches = d.FindElements(By.CssSelector("nav#navBar a[href*='/admin/orders/1']"));
+            return matches.FirstOrDefault(e => e.Displayed);
+          }
+          catch (StaleElementReferenceException){
+            return null;
+          }
+        });
+        //IWebElement ordersNavBtn = wait.Until(d => d.FindElements(By.CssSelector("#adminLayout nav#navBar a[href*=\"/admin/orders/1\"]")).FirstOrDefault(e => e.Displayed));
         if (ordersNavBtn == null) { Assert.Fail("Orders navbar button not displayed."); return; }
         ordersNavBtn.Click();
 
