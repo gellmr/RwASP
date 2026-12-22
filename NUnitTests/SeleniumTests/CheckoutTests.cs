@@ -219,5 +219,213 @@ namespace NUnitTests.SeleniumTests
       Assert.That(rowText, Does.Contain(emailVal), "Orders backlog row should contain VIP email.");
       Assert.That(rowText, Does.Contain("User"), "Orders backlog row should have Account Type 'User'.");
     }
+
+    [Test]
+    public void GuestCheckout_Geocoded_AppearsInOrdersBacklog()
+    {
+      driver.Navigate().GoToUrl(viteUrl);
+      var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+      try { AddBottleToCart(); }
+      catch (WebDriverTimeoutException) { Assert.Fail(pageOrElementMissing); }
+      GoToCheckout();
+
+      IWebElement fnInput = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("#firstName")));
+      fnInput.Clear();
+      fnInput.SendKeys("Guest1");
+
+      IWebElement lnInput = driver.FindElement(By.CssSelector("#lastName"));
+      lnInput.Clear();
+      lnInput.SendKeys("TestUser");
+
+      IWebElement emailInput = driver.FindElement(By.CssSelector("#shipEmail"));
+      emailInput.Clear();
+      emailInput.SendKeys("guest1.test@example.com");
+
+      IWebElement addrInput = driver.FindElement(By.CssSelector("input[placeholder*='street address']"));
+      addrInput.Clear();
+      addrInput.SendKeys("14 Murray Street, Perth WA 6000, Australia");
+
+      IWebElement suggestion = wait.Until(d =>
+      {
+        try
+        {
+          var btn = d.FindElement(By.CssSelector("ul.dropdown-menu.show button.dropdown-item"));
+          return (btn.Displayed && btn.Enabled) ? btn : null;
+        }
+        catch (NoSuchElementException) { return null; }
+        catch (StaleElementReferenceException) { return null; }
+      });
+      Assert.That(suggestion, Is.Not.Null, "Geoapify address autocomplete suggestion did not appear.");
+      suggestion.Click();
+
+      IWebElement notesInput = driver.FindElement(By.CssSelector("#deliveryNotes"));
+      notesInput.Clear();
+      notesInput.SendKeys("notes1");
+
+      SubmitCheckoutForm();
+
+      GoToLoginPage();
+      LoginAsVip();
+      GoToOrdersBacklogPage();
+
+      wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("tr.backlogCursorRow")));
+      IWebElement firstRow = driver.FindElements(By.CssSelector("tr.backlogCursorRow")).First();
+      string rowText = TestHelpers.TrimAndFlattenString(firstRow.Text);
+
+      Assert.That(rowText, Does.Contain("Guest1"), "Orders backlog row should contain guest first name.");
+      Assert.That(rowText, Does.Contain("TestUser"), "Orders backlog row should contain guest last name.");
+      Assert.That(rowText, Does.Contain("guest1.test@example.com"), "Orders backlog row should contain guest email.");
+      Assert.That(rowText, Does.Contain("Guest"), "Orders backlog row should have Account Type 'Guest'.");
+    }
+
+    [Test]
+    public void VipCheckout_MismatchedEmail_Geocoded_AppearsInOrdersBacklogAsGuest()
+    {
+      GoToLoginPage();
+      LoginAsVip();
+
+      driver.Navigate().GoToUrl(viteUrl);
+      var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+      try { AddBottleToCart(); }
+      catch (WebDriverTimeoutException) { Assert.Fail(pageOrElementMissing); }
+      GoToCheckout();
+
+      IWebElement fnInput = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("#firstName")));
+      fnInput.Clear();
+      fnInput.SendKeys("Guest2");
+
+      IWebElement lnInput = driver.FindElement(By.CssSelector("#lastName"));
+      lnInput.Clear();
+      lnInput.SendKeys("TestUser");
+
+      IWebElement emailInput = driver.FindElement(By.CssSelector("#shipEmail"));
+      emailInput.Clear();
+      emailInput.SendKeys("guest2.test@example.com");
+
+      IWebElement addrInput = driver.FindElement(By.CssSelector("input[placeholder*='street address']"));
+      addrInput.Clear();
+      addrInput.SendKeys("14 Murray Street, Perth WA 6000, Australia");
+
+      IWebElement suggestion = wait.Until(d =>
+      {
+        try
+        {
+          var btn = d.FindElement(By.CssSelector("ul.dropdown-menu.show button.dropdown-item"));
+          return (btn.Displayed && btn.Enabled) ? btn : null;
+        }
+        catch (NoSuchElementException) { return null; }
+        catch (StaleElementReferenceException) { return null; }
+      });
+      Assert.That(suggestion, Is.Not.Null, "Geoapify address autocomplete suggestion did not appear.");
+      suggestion.Click();
+
+      IWebElement notesInput = driver.FindElement(By.CssSelector("#deliveryNotes"));
+      notesInput.Clear();
+      notesInput.SendKeys("notes2");
+
+      SubmitCheckoutForm();
+
+      GoToOrdersBacklogPage();
+
+      wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("tr.backlogCursorRow")));
+      IWebElement firstRow = driver.FindElements(By.CssSelector("tr.backlogCursorRow")).First();
+      string rowText = TestHelpers.TrimAndFlattenString(firstRow.Text);
+
+      Assert.That(rowText, Does.Contain("Guest2"), "Orders backlog row should contain guest first name.");
+      Assert.That(rowText, Does.Contain("TestUser"), "Orders backlog row should contain guest last name.");
+      Assert.That(rowText, Does.Contain("guest2.test@example.com"), "Orders backlog row should contain guest email.");
+      Assert.That(rowText, Does.Contain("Guest"), "Orders backlog row should have Account Type 'Guest'.");
+    }
+
+    [Test]
+    public void GuestCheckout_NonGeocoded_AppearsInOrdersBacklog()
+    {
+      driver.Navigate().GoToUrl(viteUrl);
+      var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+      try { AddBottleToCart(); }
+      catch (WebDriverTimeoutException) { Assert.Fail(pageOrElementMissing); }
+      GoToCheckout();
+
+      IWebElement fnInput = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("#firstName")));
+      fnInput.Clear();
+      fnInput.SendKeys("Guest4");
+
+      IWebElement lnInput = driver.FindElement(By.CssSelector("#lastName"));
+      lnInput.Clear();
+      lnInput.SendKeys("TestUser");
+
+      IWebElement emailInput = driver.FindElement(By.CssSelector("#shipEmail"));
+      emailInput.Clear();
+      emailInput.SendKeys("guest4.test@example.com");
+
+      IWebElement addrInput = driver.FindElement(By.CssSelector("input[placeholder*='street address']"));
+      addrInput.Clear();
+      addrInput.SendKeys("109 Stirling Highway, Nedlands WA 6009, Australia");
+
+      IWebElement notesInput = driver.FindElement(By.CssSelector("#deliveryNotes"));
+      notesInput.Clear();
+      notesInput.SendKeys("notes4");
+
+      SubmitCheckoutForm();
+
+      GoToLoginPage();
+      LoginAsVip();
+      GoToOrdersBacklogPage();
+
+      wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("tr.backlogCursorRow")));
+      IWebElement firstRow = driver.FindElements(By.CssSelector("tr.backlogCursorRow")).First();
+      string rowText = TestHelpers.TrimAndFlattenString(firstRow.Text);
+
+      Assert.That(rowText, Does.Contain("Guest4"), "Orders backlog row should contain guest first name.");
+      Assert.That(rowText, Does.Contain("TestUser"), "Orders backlog row should contain guest last name.");
+      Assert.That(rowText, Does.Contain("guest4.test@example.com"), "Orders backlog row should contain guest email.");
+      Assert.That(rowText, Does.Contain("Guest"), "Orders backlog row should have Account Type 'Guest'.");
+    }
+
+    [Test]
+    public void VipCheckout_MismatchedEmail_NonGeocoded_AppearsInOrdersBacklogAsGuest()
+    {
+      GoToLoginPage();
+      LoginAsVip();
+
+      driver.Navigate().GoToUrl(viteUrl);
+      var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+      try { AddBottleToCart(); }
+      catch (WebDriverTimeoutException) { Assert.Fail(pageOrElementMissing); }
+      GoToCheckout();
+
+      IWebElement fnInput = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("#firstName")));
+      fnInput.Clear();
+      fnInput.SendKeys("Guest5");
+
+      IWebElement lnInput = driver.FindElement(By.CssSelector("#lastName"));
+      lnInput.Clear();
+      lnInput.SendKeys("TestUser");
+
+      IWebElement emailInput = driver.FindElement(By.CssSelector("#shipEmail"));
+      emailInput.Clear();
+      emailInput.SendKeys("guest5.test@example.com");
+
+      IWebElement addrInput = driver.FindElement(By.CssSelector("input[placeholder*='street address']"));
+      addrInput.Clear();
+      addrInput.SendKeys("109 Stirling Highway, Nedlands WA 6009, Australia");
+
+      IWebElement notesInput = driver.FindElement(By.CssSelector("#deliveryNotes"));
+      notesInput.Clear();
+      notesInput.SendKeys("notes5");
+
+      SubmitCheckoutForm();
+
+      GoToOrdersBacklogPage();
+
+      wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("tr.backlogCursorRow")));
+      IWebElement firstRow = driver.FindElements(By.CssSelector("tr.backlogCursorRow")).First();
+      string rowText = TestHelpers.TrimAndFlattenString(firstRow.Text);
+
+      Assert.That(rowText, Does.Contain("Guest5"), "Orders backlog row should contain guest first name.");
+      Assert.That(rowText, Does.Contain("TestUser"), "Orders backlog row should contain guest last name.");
+      Assert.That(rowText, Does.Contain("guest5.test@example.com"), "Orders backlog row should contain guest email.");
+      Assert.That(rowText, Does.Contain("Guest"), "Orders backlog row should have Account Type 'Guest'.");
+    }
   }
 }
