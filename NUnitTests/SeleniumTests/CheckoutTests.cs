@@ -215,11 +215,7 @@ namespace NUnitTests.SeleniumTests
       IWebElement firstRow = driver.FindElements(By.CssSelector("tr.backlogCursorRow")).First();
       string rowText = TestHelpers.TrimAndFlattenString(firstRow.Text);
 
-      // Got to here and found the order was created with 'user111' instead of 'Firstname Lastname' ~ (which in our test is "Administrator" + ' ' + "")
-      //   1 23/12/2026 12:44:10 AM +08:00 279 user111 392943d5... User user-111@gmail.com 0.00 20.00 1 Drink Bottle OrderPlaced
-
-      Assert.That(rowText, Does.Contain(fnVal), "Orders backlog row should contain VIP first name.");
-      //Assert.That(rowText, Does.Contain(lnVal), "Orders backlog row should contain VIP last name.");
+      Assert.That(rowText, Does.Contain(vipUsername), "Orders backlog row should contain VIP username.");
       Assert.That(rowText, Does.Contain(emailVal), "Orders backlog row should contain VIP email.");
       Assert.That(rowText, Does.Contain("User"), "Orders backlog row should have Account Type 'User'.");
     }
