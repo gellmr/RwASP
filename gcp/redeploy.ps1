@@ -96,7 +96,23 @@ if ([string]::IsNullOrWhiteSpace($SqlIp)) {
     Write-Error "Could not fetch SQL IP. Is the instance running?"
     exit 1
 }
-$ConnectionString = "Server=$SqlIp;Database=$DatabaseName;User Id=sqlserver;Password=$DbPassword;TrustServerCertificate=True;MultipleActiveResultSets=true"
+
+# In .NET 8, database connection drivers attempt mandatory SSL/TLS transport encryption by default.
+# When connecting directly to Google Cloud SQL over a public IP address without custom SSL certificates,
+# the initial SSL handshake times out (Error 35).
+# 
+# We have set 'Encrypt=False' with 'TrustServerCertificate=True' to allow direct database connectivity.
+#
+# This approach is safe for our use case because...
+#   1. Access is restricted by Cloud SQL firewall rules (Authorized Networks) to allowed Cloud Run IPs only.
+#   2. Database login is protected by an extremely mathematically strong SQL administrator password.
+#   3. The database contains only synthetic mock demonstration data (no real PII or real financial data).
+#
+# For an enterprise production system handling real customer data, this configuration should be upgraded
+# to Google Cloud SQL Auth Proxy (using the '--add-cloudsql-instances' flag in Cloud Run). The Auth Proxy
+# establishes a private, IAM-authenticated mTLS encrypted tunnel, removing public IP exposure completely.
+
+$ConnectionString = "Server=$SqlIp;Database=$DatabaseName;User Id=sqlserver;Password=$DbPassword;TrustServerCertificate=True;Encrypt=False;MultipleActiveResultSets=true"
 
 # 3. Create image tag
 $ImageTag = "$Region-docker.pkg.dev/$ProjectId/$RepoName/rwasp-image:latest"
