@@ -23,8 +23,8 @@ const GoogleLoginComp = () =>
       console.log("------------------------------");
       console.log('Login success. Data fetched:', response.data);
       dispatch(setLogin(response.data));
-      console.log("Navigate to /admin/orders...");
-      navigate('/admin/orders/1');
+      console.log("Navigate to /admin/delivery...");
+      navigate('/admin/delivery');
     })
     .catch((err) => {
       setError(err.response.data.loginResult);

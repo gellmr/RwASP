@@ -12,7 +12,7 @@ import AdminConsoleBtn from "@/Nav/Links/AdminConsoleBtn";
 
 function NavAdminLoggedIn()
 {
-  const linkTo = "/admin/orders";
+  const linkTo = "/admin/delivery";
   const showCart = (linkTo == "/" ? true : false);
 
   const inlineLinks = (

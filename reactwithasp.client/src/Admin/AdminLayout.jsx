@@ -17,7 +17,7 @@ const AdminLayout = () =>
     <>
       <Container fluid id="adminLayout" className="adminBgBase adminBg1">
         <Row>
-          <SiteNavBar brandText="Admin Console" linkTo="/admin/orders" />
+          <SiteNavBar brandText="Admin Console" linkTo="/admin/delivery" />
         </Row>
         <Outlet />
       </Container>
