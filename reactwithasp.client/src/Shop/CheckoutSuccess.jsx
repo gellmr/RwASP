@@ -12,6 +12,13 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: '/marker-icon-2x.png',
+  iconUrl:       '/marker-icon.png',
+  shadowUrl:     '/marker-shadow.png',
+});
+
 const WAREHOUSE_LAT     = parseFloat(import.meta.env.VITE_WAREHOUSE_LAT);
 const WAREHOUSE_LNG     = parseFloat(import.meta.env.VITE_WAREHOUSE_LNG);
 const WAREHOUSE_ADDRESS = import.meta.env.VITE_WAREHOUSE_ADDRESS || '';

@@ -20,6 +20,13 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: '/marker-icon-2x.png',
+  iconUrl:       '/marker-icon.png',
+  shadowUrl:     '/marker-shadow.png',
+});
+
 import { Link } from 'react-router';
 
 const CARTO_API_KEY = import.meta.env.VITE_CARTO_API_KEY || '';
