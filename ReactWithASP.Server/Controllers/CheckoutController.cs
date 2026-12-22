@@ -163,56 +163,62 @@ namespace ReactWithASP.Server.Controllers
         {
           // Checkout submit by logged in AppUser
           appUser = await _userManager.FindByIdAsync(uid);
-          order1.AppUser = appUser;
-          order1.UserID = uid;
-          savedOk = await ordersRepo.SaveOrderAsync(order1);
-          if (savedOk){
-            cartLineRepo.ClearUserCartLines(order1.UserID); // Clear the cart of this user.
-            // Respond with 200 OK including orderId.
-            return Ok(new
-            {
-              orderId = order1.ID,
-              checkoutSubmit.DeliveryAddress,
-              checkoutSubmit.SourceAddress,
-              checkoutSubmit.FormattedAddress,
-              checkoutSubmit.GotGeo,
-              checkoutSubmit.DeliveryNotes,
-              checkoutSubmit.Latitude,
-              checkoutSubmit.Longitude
-            });
+          if (appUser != null && !string.IsNullOrWhiteSpace(appUser.Email) &&
+              appUser.Email.Trim().Equals(checkoutSubmit.ShipEmail?.Trim(), StringComparison.OrdinalIgnoreCase))
+          {
+            order1.AppUser = appUser;
+            order1.UserID = uid;
+            savedOk = await ordersRepo.SaveOrderAsync(order1);
+            if (savedOk){
+              cartLineRepo.ClearUserCartLines(order1.UserID); // Clear the cart of this user.
+              // Respond with 200 OK including orderId.
+              return Ok(new
+              {
+                orderId = order1.ID,
+                checkoutSubmit.DeliveryAddress,
+                checkoutSubmit.SourceAddress,
+                checkoutSubmit.FormattedAddress,
+                checkoutSubmit.GotGeo,
+                checkoutSubmit.DeliveryNotes,
+                checkoutSubmit.Latitude,
+                checkoutSubmit.Longitude
+              });
+            }
           }
         }
-        else
-        {
-          // Checkout submit by Guest
 
-          // Save the submitted name and email values, to the guest record in database.
-          Guest guest = await EnsureGuestFromCookieAndDb(new Guest{
-            Email     = checkoutSubmit.ShipEmail,
-            FirstName = checkoutSubmit.FirstName,
-            LastName  = checkoutSubmit.LastName,
+        // Checkout submit by Guest (or logged-in user with mismatched checkout email)
+
+        // Save the submitted name and email values, to the guest record in database.
+        Guest guest = await EnsureGuestFromCookieAndDb(new Guest{
+          Email     = checkoutSubmit.ShipEmail,
+          FirstName = checkoutSubmit.FirstName,
+          LastName  = checkoutSubmit.LastName,
+        });
+        if (guest == null){
+          return this.StatusCode(StatusCodes.Status500InternalServerError, new { message = "Guest is null" });
+        }
+        order1.GuestID = guest.ID;
+        order1.Guest = guest;
+        savedOk = await ordersRepo.SaveOrderAsync(order1);
+        if (savedOk){
+          if (uid != null)
+          {
+            cartLineRepo.ClearUserCartLines(uid);
+          }
+          cartLineRepo.ClearCartLines(guest.ID); // Clear the cart of this guest.
+          // Respond with 200 OK including orderId.
+          return Ok(new
+          {
+            orderId = order1.ID,
+            checkoutSubmit.DeliveryAddress,
+            checkoutSubmit.SourceAddress,
+            checkoutSubmit.FormattedAddress,
+            checkoutSubmit.GotGeo,
+            checkoutSubmit.DeliveryNotes,
+            checkoutSubmit.Latitude,
+            checkoutSubmit.Longitude
           });
-          if (guest == null){
-            return this.StatusCode(StatusCodes.Status500InternalServerError, new { message = "Guest is null" });
-          }
-          order1.GuestID = guest.ID;
-          order1.Guest = guest;
-          savedOk = await ordersRepo.SaveOrderAsync(order1);
-          if (savedOk){
-            cartLineRepo.ClearCartLines(guest.ID); // Clear the cart of this guest.
-            // Respond with 200 OK including orderId.
-            return Ok(new
-            {
-              orderId = order1.ID,
-              checkoutSubmit.DeliveryAddress,
-              checkoutSubmit.SourceAddress,
-              checkoutSubmit.FormattedAddress,
-              checkoutSubmit.GotGeo,
-              checkoutSubmit.DeliveryNotes,
-              checkoutSubmit.Latitude,
-              checkoutSubmit.Longitude
-            });
-          }
         }
         return this.StatusCode(StatusCodes.Status500InternalServerError, "Error while saving Order.");
       }
