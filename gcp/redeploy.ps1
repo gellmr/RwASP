@@ -141,7 +141,7 @@ gcloud run deploy $ServiceName `
   --image $ImageTag `
   --region $Region `
   --allow-unauthenticated `
-  --set-env-vars="^#^ConnectionStrings__StoreContext=$ConnectionString#Authentication__Google__ClientId=$GoogleClientId#Authentication__Google__ClientSecret=$GoogleClientSecret#GCP__StorageBucketName=$BucketName#RUN_MIGRATIONS=true#Authentication__VIP__Password=$VipPassword#Authentication__VIP__UserName=$VipUserName#Authentication__VIP__Email=$VipEmail#Authentication__VIP__Id=$VipId#Authentication__VIP__PasswordHash=$VipPasswordHash#Authentication__VIP__PhoneNumber=$VipPhoneNumber#OSRM_SERVICE_URL=$OsrmServiceUrl#VITE_REGION_BOUNDS=$RegionBounds"
+  --set-env-vars="^#^ConnectionStrings__StoreContext=$ConnectionString#Authentication__Google__ClientId=$GoogleClientId#Authentication__Google__ClientSecret=$GoogleClientSecret#GCP__StorageBucketName=$BucketName#RUN_MIGRATIONS=true#Authentication__VIP__Password=$VipPassword#Authentication__VIP__UserName=$VipUserName#Authentication__VIP__Email=$VipEmail#Authentication__VIP__Id=$VipId#Authentication__VIP__PasswordHash=$VipPasswordHash#Authentication__VIP__PhoneNumber=$VipPhoneNumber#OSRM_SERVICE_URL=$OsrmServiceUrl#VITE_REGION_BOUNDS=$RegionBounds#WAREHOUSE_LAT=$WarehouseLat#WAREHOUSE_LNG=$WarehouseLng#WAREHOUSE_ADDRESS=$WarehouseAddress"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Cloud Run deploy failed!"
