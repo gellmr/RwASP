@@ -60,7 +60,7 @@ $matchDb = $secretsContent | Select-String -Pattern "^DB_PASSWORD=(.*)$"
 $matchGClientId = $secretsContent | Select-String -Pattern "^GOOGLE_CLIENT_ID=(.*)$"
 $matchGSecret = $secretsContent | Select-String -Pattern "^GOOGLE_CLIENT_SECRET=(.*)$"
 $matchGeoKey = $secretsContent | Select-String -Pattern "^GEOAPIFY_API_KEY=(.*)$"
-$matchCartoKey = $secretsContent | Select-String -Pattern "^CARTO_API_KEY=(.*)$"
+$matchCartoKey = $secretsContent | Select-String -Pattern "^CARTO_API_KEY_PROD=(.*)$"   # We should never need to load CARTO_API_KEY_DEV here (because redeploy.ps1 is not used with DEV)
 $matchOsrmUrl = $secretsContent | Select-String -Pattern "^OSRM_SERVICE_URL=(.*)$"
 $matchRegionBounds = $secretsContent | Select-String -Pattern "^REGION_BOUNDS=(.*)$"
 $matchWhAddress = $secretsContent | Select-String -Pattern "^WAREHOUSE_ADDRESS=(.*)$"
@@ -92,8 +92,8 @@ if ($matchVipId)    { $VipId           = $matchVipId.Matches.Groups[1].Value.Tri
 if ($matchVipHash)  { $VipPasswordHash = $matchVipHash.Matches.Groups[1].Value.Trim() }
 if ($matchVipPhone) { $VipPhoneNumber  = $matchVipPhone.Matches.Groups[1].Value.Trim() }
 
-if ([string]::IsNullOrWhiteSpace($DbPassword) -or [string]::IsNullOrWhiteSpace($GoogleClientId) -or [string]::IsNullOrWhiteSpace($GoogleClientSecret)) {
-    Write-Error "Missing required secrets (DB_PASSWORD, GOOGLE_CLIENT_ID, or GOOGLE_CLIENT_SECRET) in $SecretsFile."
+if ([string]::IsNullOrWhiteSpace($DbPassword) -or [string]::IsNullOrWhiteSpace($GoogleClientId) -or [string]::IsNullOrWhiteSpace($GoogleClientSecret) -or [string]::IsNullOrWhiteSpace($CartoApiKey)) {
+    Write-Error "Missing required secrets (DB_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, or CARTO_API_KEY_PROD) in $SecretsFile."
     exit 1
 }
 
