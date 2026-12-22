@@ -59,7 +59,7 @@ Operations staff can login to the Admin Console where they are equipped with Sal
 
 * **OSRM Route Optimization**: Integrates with an OSRM multi-stop engine hosted on GCP Cloud Run to calculate optimal stop sequencing, leg distances, and total driving durations.
 
-* **Delivery Run Workflow**: Advances delivery runs through `Planned`, `In Progress`, and `Completed` statuses, enforcing read-only locks once a run is completed.
+* **Delivery Run Workflow**: Advances delivery runs through `Planned`, `In Progress`, and `Completed` status, enforcing read-only locks once a run is completed.
 
 * **Products & Sales BI Dashboard**: Displays historical sales trends, BI analytics charts, and per-product sales quantities over time using live data. Products allow editing for title, price, and description.
 
