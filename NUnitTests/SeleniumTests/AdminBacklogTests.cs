@@ -91,6 +91,7 @@ namespace NUnitTests.SeleniumTests
       driver.Navigate().GoToUrl(viteUrl);
       GoToLoginPage();
       LoginAsVip();
+      GoToOrdersBacklogPage();
     }
   }
 }

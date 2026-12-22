@@ -13,6 +13,7 @@ namespace NUnitTests.SeleniumTests
     public const string loginPasswordFieldCss = "#formGroupPassword";
     public const string loginSubmitCss = "#loginSubmit";
     public const string backlogTitleCss = "#adminLayout h4.adminTitleBar";
+    public const string deliveryRunsPageTitleCss = "#adminLayout .adminDeliveryRuns h5";
 
     public string? vipUsername;
     public string? vipPassword;
@@ -66,7 +67,7 @@ namespace NUnitTests.SeleniumTests
     {
       IWebElement? usernameField = null;
       IWebElement? passwordField = null;
-      IWebElement? backlogTitle = null;
+      IWebElement? landingPageTitle = null;
       try
       {
         // Populate login fields
@@ -82,17 +83,38 @@ namespace NUnitTests.SeleniumTests
         IWebElement clickableButton = wait.Until(ExpectedConditions.ElementToBeClickable(submitBtn));
         clickableButton.Click();
 
-        // Wait for backlog page to appear
-        backlogTitle = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(backlogTitleCss)));
-        GetBacklogRow1Text();
+        // Wait for delivery runs page title to appear
+        landingPageTitle = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(deliveryRunsPageTitleCss)));
+        //GetBacklogRow1Text();
       }
       catch (WebDriverTimeoutException)
       {
         Assert.Fail(pageOrElementMissing);
       }
-      // Backlog page should have appeared.
-      if (backlogTitle == null) { Assert.Fail("Failed to reach backlog page."); return; }
-      Assert.That(backlogTitle.Text, Does.Contain("Orders Console"), "LoginAsVip - backlog page title is incorrect.");
+      // Delivery Runs page should have appeared.
+      if (landingPageTitle == null) { Assert.Fail("Failed to reach Delivery Runs page."); return; }
+      Assert.That(landingPageTitle.Text, Does.Contain("Delivery Runs"), "LoginAsVip - Delivery Runs page title is incorrect.");
+    }
+
+    public void GoToOrdersBacklogPage()
+    {
+      IWebElement? pageTitle = null;
+      try
+      {
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        IWebElement ordersNavBtn = wait.Until(d => d.FindElements(By.CssSelector("#adminLayout nav#navBar a[href*=\"/admin/orders\"]")).FirstOrDefault(e => e.Displayed));
+        if (ordersNavBtn == null) { Assert.Fail("Orders navbar button not displayed."); return; }
+        ordersNavBtn.Click();
+
+        // Wait for backlog page to appear
+        pageTitle = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(backlogTitleCss)));
+      }
+      catch (WebDriverTimeoutException)
+      {
+        Assert.Fail("Timeout during GoToOrdersBacklogPage");
+      }
+      if (pageTitle == null) { Assert.Fail("Failed to reach Orders Backlog page."); return; }
+      Assert.That(pageTitle.Text, Does.Contain("Orders Console"), "Orders Backlog - page title is incorrect.");
     }
 
     public void GoToCustomerAccounts()
@@ -101,9 +123,9 @@ namespace NUnitTests.SeleniumTests
       try
       {
         var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
-        IWebElement custAccsNavBtn = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(custAccsNavBtnCss)));
-        IWebElement clickableButton = wait.Until(ExpectedConditions.ElementToBeClickable(custAccsNavBtn));
-        clickableButton.Click();
+        IWebElement custAccsNavBtn = wait.Until(d => d.FindElements(By.CssSelector("#adminLayout nav#navBar a[href*=\"/admin/useraccounts\"]")).FirstOrDefault(e => e.Displayed));
+        if (custAccsNavBtn == null) { Assert.Fail("Customer Accounts navbar button not displayed."); return; }
+        custAccsNavBtn.Click();
 
         // Wait for backlog page to appear
         pageTitle = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector(custAccsPageTitleCss)));

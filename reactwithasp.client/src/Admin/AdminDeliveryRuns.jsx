@@ -540,11 +540,11 @@ const AdminDeliveryRuns = () => {
               <i className="bi bi-plus-circle me-1"></i> +New Delivery Run
             </Button>
           </Card.Header>
-          <Card.Body>
+          <Card.Body className='allDelRuns'>
             {loadingRuns ? (
               <div className="text-center py-4"><Spinner animation="border" /></div>
             ) : deliveryRuns.length > 0 ? (
-              <Table responsive className="align-middle">
+              <Table responsive className="align-middle allDelRuns">
                 <thead>
                   <tr>
                     <th>#Run ID</th>
