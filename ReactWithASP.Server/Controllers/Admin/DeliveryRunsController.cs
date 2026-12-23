@@ -150,7 +150,7 @@ namespace ReactWithASP.Server.Controllers.Admin
           .Include(o => o.OrderedProducts)
           .Include(o => o.Guest)
           .Include(o => o.AppUser)
-          .Where(o => o.OrderStatus == "OrderPlaced" || o.OrderStatus == "PaymentReceived" || o.OrderStatus == "ReadyToShip")
+          .Where(o => o.OrderStatus == "OrderPlaced" || o.OrderStatus == "PaymentReceived" )
           .OrderByDescending(o => o.OrderPlacedDate)
           .Select(o => new
           {
