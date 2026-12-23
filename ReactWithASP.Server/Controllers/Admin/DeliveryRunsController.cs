@@ -358,6 +358,7 @@ namespace ReactWithASP.Server.Controllers.Admin
         int targetRunId = dto.Id.HasValue ? dto.Id.Value : 0;
         DeliveryRun run;
         string targetStatus = !string.IsNullOrWhiteSpace(dto.Status) ? dto.Status.ToLower().Trim() : "planned";
+        List<int> previousOrderIds = new List<int>();
 
         if (targetRunId > 0)
         {
@@ -369,6 +370,8 @@ namespace ReactWithASP.Server.Controllers.Admin
           {
             return NotFound(new { errMessage = "Delivery run not found." });
           }
+
+          previousOrderIds = run.Stops.Select(s => s.OrderID).Distinct().ToList();
 
           run.Name = dto.Name;
           run.Status = targetStatus;
@@ -391,10 +394,29 @@ namespace ReactWithASP.Server.Controllers.Admin
           _context.DeliveryRuns.Add(run);
         }
 
-        if (run.Status != "completed" && dto.OrderIds != null && dto.OrderIds.Any())
-        {
-          var distinctOrderIds = dto.OrderIds.Where(id => id.HasValue && id.Value > 0).Select(id => id!.Value).Distinct().ToList();
+        var distinctOrderIds = (dto.OrderIds != null)
+          ? dto.OrderIds.Where(id => id.HasValue && id.Value > 0).Select(id => id!.Value).Distinct().ToList()
+          : new List<int>();
 
+        // Revert any orders removed from this run back to "OrderPlaced"
+        if (previousOrderIds.Any())
+        {
+          var removedOrderIds = previousOrderIds.Except(distinctOrderIds).ToList();
+          if (removedOrderIds.Any())
+          {
+            var removedOrders = await _context.Orders
+              .Where(o => o.ID.HasValue && removedOrderIds.Contains(o.ID.Value))
+              .ToListAsync();
+
+            foreach (var ord in removedOrders)
+            {
+              ord.OrderStatus = "OrderPlaced";
+            }
+          }
+        }
+
+        if (run.Status != "completed" && distinctOrderIds.Any())
+        {
           var orders = await _context.Orders
             .Include(o => o.ShipAddress)
             .Where(o => o.ID.HasValue && distinctOrderIds.Contains(o.ID.Value))
@@ -518,10 +540,26 @@ namespace ReactWithASP.Server.Controllers.Admin
     {
       try
       {
-        var run = await _context.DeliveryRuns.FindAsync(id);
+        var run = await _context.DeliveryRuns
+          .Include(r => r.Stops)
+          .FirstOrDefaultAsync(r => r.ID == id);
+
         if (run == null)
         {
           return NotFound();
+        }
+
+        if (run.Stops != null && run.Stops.Any())
+        {
+          var stopOrderIds = run.Stops.Select(s => s.OrderID).Distinct().ToList();
+          var ordersToRevert = await _context.Orders
+            .Where(o => o.ID.HasValue && stopOrderIds.Contains(o.ID.Value))
+            .ToListAsync();
+
+          foreach (var ord in ordersToRevert)
+          {
+            ord.OrderStatus = "OrderPlaced";
+          }
         }
 
         _context.DeliveryRuns.Remove(run);
