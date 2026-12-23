@@ -142,7 +142,7 @@ function CheckoutSuccess() {
               >
                 <TileLayer
                   url={TILE_URL}
-                  attribution='&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
+                  attribution='&copy; <a href="https://carto.com/">CARTO</a> | Map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
                 />
                 <FitBounds
                   origin={routeData.origin}
