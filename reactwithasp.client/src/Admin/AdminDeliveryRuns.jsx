@@ -634,7 +634,7 @@ const AdminDeliveryRuns = () => {
                   <option value="in-progress">In Progress</option>
                   <option value="completed">Completed</option>
                 </Form.Select>
-                <Button style={{fontSize:12, whiteSpace:'nowrap'}} variant="success" onClick={handleSaveRun} disabled={savingRun || (runStatus !== 'completed' && selectedOrderIds.length === 0)}>
+                <Button style={{fontSize:12, whiteSpace:'nowrap'}} variant="success" onClick={handleSaveRun} disabled={savingRun || !runName.trim()}>
                   {savingRun ? <Spinner animation="border" size="sm" /> : 'Save Run'}
                 </Button>
               </div>
