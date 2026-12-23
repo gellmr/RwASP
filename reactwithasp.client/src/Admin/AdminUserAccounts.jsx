@@ -77,7 +77,6 @@ const AdminUserAccounts = () =>
     }
     const accountType = isGuest ? "Guest" : "User";
     const editLink = "/admin/" + usertype + "/" + idval + "/edit";
-    const ordersLink = "/admin/" + usertype + "/" + idval + "/orders";
 
     const phoneRow = nullOrUndefined(user.phoneNumber) ? <></> : ( <>
         <Col className="adminUserAccCell" xs={3}>Phone</Col> <Col xs={9} className="adminUserAccCell">{user.phoneNumber}</Col>

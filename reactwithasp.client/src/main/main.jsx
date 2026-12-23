@@ -26,7 +26,6 @@ import AdminProducts from "@/Admin/AdminProducts.jsx";
 import AdminDeliveryRuns from "@/Admin/AdminDeliveryRuns.jsx";
 import AdminUserAccounts from "@/Admin/AdminUserAccounts.jsx";
 import AdminUserEdit from "@/Admin/AdminUserEdit.jsx";
-import AdminUserOrders from "@/Admin/AdminUserOrders.jsx";
 import AdminUserPayments from "@/Admin/AdminUserPayments.jsx";
 import AdminBi from '@/Admin/AdminBi.jsx';
 import AdminHist from '@/Admin/AdminHist.jsx';
@@ -52,7 +51,6 @@ createRoot(document.getElementById('root')).render(
             <Route path="/admin/products" element={<AdminProducts />} />
             <Route path="/admin/useraccounts/:page?" element={<AdminUserAccounts />} />
             <Route path="/admin/:usertype/:idval/edit" element={<AdminUserEdit />} />
-            <Route path="/admin/:usertype/:idval/orders" element={<AdminUserOrders />} />
             <Route path="/admin/user/:userid/payments" element={<AdminUserPayments />} />
             <Route path="/admin/bi"   element={<AdminProducts />} />
             <Route path="/admin/hist" element={<AdminProducts />} />

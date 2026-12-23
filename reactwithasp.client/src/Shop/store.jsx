@@ -11,7 +11,6 @@ import adminOrdersReducer   from '@/features/admin/orders/adminOrdersSlice.jsx'
 import backlogSearchReducer from '@/features/admin/orders/backlogSearch.jsx'
 import adminProductsReducer from '@/features/admin/products/adminProductsSlice.jsx'
 import adminUserAccountsReducer from '@/features/admin/useraccounts/adminUserAccountsSlice.jsx'
-import adminUserOrdersReducer from '@/features/admin/userorders/adminUserOrdersSlice.jsx'
 import adminEditUserReducer from '@/features/admin/edituser/adminEditUserSlice.jsx'
 import loginReducer from '@/features/login/loginSlice.jsx'
 import myOrdersReducer from '@/features/myOrders/myOrdersSlice.jsx'
@@ -29,7 +28,6 @@ const rootReducer = combineReducers({
   backlogSearch:      backlogSearchReducer,
   adminProducts:      adminProductsReducer,
   adminUserAccounts:  adminUserAccountsReducer,
-  adminUserOrders:    adminUserOrdersReducer,
   adminEditUser:      adminEditUserReducer,
   login:              loginReducer,
   myOrders:           myOrdersReducer,
