@@ -223,6 +223,10 @@
   font-weight: 700;
   color: #fd7e14;
 }
+#adminLayout .adminDeliveryRuns .delRunStat-ready-to-ship{
+  font-weight: 700;
+  color: #0dcaf0;
+}
 #adminLayout .adminDeliveryRuns .delRunStat-other,
 #adminLayout .adminDeliveryRuns .delRunStat-planned{
   font-weight: 700;
@@ -257,6 +261,9 @@
 }
 #adminLayout .adminDeliveryRuns select.delRunStatusSelect.status-in-progress {
   color: #fd7e14;
+}
+#adminLayout .adminDeliveryRuns select.delRunStatusSelect.status-ready-to-ship {
+  color: #0dcaf0;
 }
 #adminLayout .adminDeliveryRuns select.delRunStatusSelect.status-planned {
   color: #0d6efd;

@@ -574,6 +574,7 @@ const AdminDeliveryRuns = () => {
                             onChange={(e) => handleStatusChangeList(run.id, e.target.value)}
                           >
                             <option value="planned">Planned</option>
+                            <option value="ready-to-ship">Ready to Ship</option>
                             <option value="in-progress">In Progress</option>
                             <option value="completed">Completed</option>
                           </Form.Select>
@@ -629,6 +630,7 @@ const AdminDeliveryRuns = () => {
                   onChange={(e) => setRunStatus(e.target.value)}
                 >
                   <option value="planned">Planned</option>
+                  <option value="ready-to-ship">Ready to Ship</option>
                   <option value="in-progress">In Progress</option>
                   <option value="completed">Completed</option>
                 </Form.Select>

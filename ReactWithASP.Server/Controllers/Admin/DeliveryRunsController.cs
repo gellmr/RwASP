@@ -259,6 +259,8 @@ namespace ReactWithASP.Server.Controllers.Admin
         if (!string.IsNullOrWhiteSpace(dto?.Status)){
           run.Status = dto.Status.ToLower().Trim();
           await _context.SaveChangesAsync();
+          await SyncOrderStatusesForRunAsync(run.ID, run.Status);
+          await _context.SaveChangesAsync();
         }
 
         return Ok(MapDeliveryRunResponse(run));
@@ -394,6 +396,8 @@ namespace ReactWithASP.Server.Controllers.Admin
         }
 
         await _context.SaveChangesAsync();
+        await SyncOrderStatusesForRunAsync(run.ID, run.Status);
+        await _context.SaveChangesAsync();
 
         return Ok(MapDeliveryRunResponse(run));
       }
@@ -401,6 +405,38 @@ namespace ReactWithASP.Server.Controllers.Admin
       {
         _logger.LogError(ex, "CreateDeliveryRun failed");
         return BadRequest(new { errMessage = ex.Message });
+      }
+    }
+
+    private async Task SyncOrderStatusesForRunAsync(int runId, string status)
+    {
+      var normalizedStatus = (status ?? string.Empty).ToLower().Trim();
+      string? targetOrderStatus = normalizedStatus switch
+      {
+        "planned" => "OrderPlaced",
+        "ready-to-ship" => "ReadyToShip",
+        "in-progress" => "Shipped",
+        "completed" => "Shipped",
+        _ => null
+      };
+
+      if (targetOrderStatus == null) return;
+
+      var stopOrderIds = await _context.DeliveryRunStops
+        .Where(s => s.DeliveryRunID == runId)
+        .Select(s => s.OrderID)
+        .Distinct()
+        .ToListAsync();
+
+      if (!stopOrderIds.Any()) return;
+
+      var ordersToUpdate = await _context.Orders
+        .Where(o => o.ID.HasValue && stopOrderIds.Contains(o.ID.Value))
+        .ToListAsync();
+
+      foreach (var order in ordersToUpdate)
+      {
+        order.OrderStatus = targetOrderStatus;
       }
     }
 
