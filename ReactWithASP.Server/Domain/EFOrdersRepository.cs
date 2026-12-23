@@ -9,13 +9,11 @@ namespace ReactWithASP.Server.Domain
 {
   public class EFOrdersRepository: IOrdersRepository
   {
-    private readonly IConfiguration _config;
     private StoreContext context;
 
     // Constructor
-    public EFOrdersRepository(IConfiguration c){
-      _config = c;
-      context = new StoreContext(_config);
+    public EFOrdersRepository(StoreContext ctx){
+      context = ctx;
     }
 
     // ------------------------------------------------------------------------------

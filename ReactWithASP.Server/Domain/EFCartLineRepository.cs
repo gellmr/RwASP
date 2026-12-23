@@ -7,12 +7,10 @@ namespace ReactWithASP.Server.Domain
 {
   public class EFCartLineRepository: ICartLineRepository
   {
-    private readonly IConfiguration _config;
     private StoreContext context;
 
-    public EFCartLineRepository(IConfiguration c){
-      _config = c;
-      context = new StoreContext(_config);
+    public EFCartLineRepository(StoreContext ctx){
+      context = ctx;
     }
 
     public IEnumerable<CartLine> CartLines{

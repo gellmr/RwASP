@@ -5,13 +5,11 @@ namespace ReactWithASP.Server.Domain
 {
   public class EFInStockRepository : IInStockRepository
   {
-    private readonly IConfiguration _config;
     private StoreContext context;
 
-    public EFInStockRepository(IConfiguration c)
+    public EFInStockRepository(StoreContext ctx)
     {
-      _config = c;
-      context = new StoreContext(_config);
+      context = ctx;
     }
 
     public IEnumerable<InStockProduct> InStockProducts

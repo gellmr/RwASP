@@ -9,12 +9,10 @@ namespace ReactWithASP.Server.Domain
 {
   public class EFGuestRepository: IGuestRepository
   {
-    private readonly IConfiguration _config;
     private StoreContext context;
 
-    public EFGuestRepository(IConfiguration c){
-      _config = c;
-      context = new StoreContext(_config);
+    public EFGuestRepository(StoreContext ctx){
+      context = ctx;
     }
     
     public async Task<IDbContextTransaction> BeginTransactionAsync(){
