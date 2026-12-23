@@ -53,7 +53,9 @@ namespace ReactWithASP.Server.Domain
 
     public Nullable<Guid> GuestExists(string email)
     {
-      Guest guest = context.Guests.FirstOrDefault(g => g.Email.Equals(email));
+      if (string.IsNullOrWhiteSpace(email)) return null;
+      string cleanEmail = email.Trim().ToLower();
+      Guest? guest = context.Guests.FirstOrDefault(g => g.Email != null && g.Email.ToLower() == cleanEmail);
       if (guest != null)
       {
         return (Nullable<Guid>)guest.ID;
