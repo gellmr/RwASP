@@ -4,15 +4,15 @@
 /* ======================================================== */
 
 .adminUserOrdersLiner{
-  border:1px solid gainsboro;
-  border-radius:10px;
+  border:1px solid #e4e4e4;
+  border-radius:5px;
   margin-bottom:10px;
   padding:10px;
   font-size:10px;
 }
 .adminUserOrdersLiner.whiteLiner {
   background-color: #ffffffe3;
-  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.1));
 }
 .wrapLiners{
   background-color: #ffffff21;
