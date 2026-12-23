@@ -59,7 +59,11 @@ builder.Services.ConfigureApplicationCookie(options =>
   options.Cookie.Name = MyExtensions.IdentityCookieName;
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+  .AddJsonOptions(options =>
+  {
+    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+  });
 
 // Enable Session
 builder.Services.AddDistributedMemoryCache();
@@ -96,7 +100,6 @@ builder.Services.AddScoped<IOrdersRepository, EFOrdersRepository>();
 builder.Services.AddScoped<ICartLineRepository, EFCartLineRepository>();
 builder.Services.AddScoped<IInStockRepository, EFInStockRepository>();
 builder.Services.AddScoped<IGuestRepository, EFGuestRepository>();
-builder.Services.AddScoped<StoreContext, StoreContext>();
 builder.Services.AddScoped<MyEnv, MyEnv>();
 builder.Services.AddScoped<CustomMigrator, CustomMigrator>();
 builder.Services.AddScoped<DataSeeder, DataSeeder>();
