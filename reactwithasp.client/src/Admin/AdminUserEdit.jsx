@@ -212,7 +212,7 @@ function AdminUserEdit()
     }
     if (!userOrders || userOrders.length === 0) {
       return (
-        <div className="p-4 text-center bg-white border rounded text-muted shadow-sm mt-3 mt-lg-0">
+        <div className="p-4 text-center bg-white border rounded text-muted shadow-sm mt-3 mt-lg-0" style={{minHeight:360}}>
           (No orders for this customer at the moment)
         </div>
       );
