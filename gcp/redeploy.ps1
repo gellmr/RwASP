@@ -148,6 +148,13 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# Ensure RwASP compute service account has invoker permission on ss-osrm
+Write-Host "Ensuring IAM invoker permission on ss-osrm for RwASP compute service account..." -ForegroundColor Cyan
+$projectNum = (& cmd /c "gcloud projects describe $ProjectId --format=`"value(projectNumber)`" 2>NUL").Trim()
+if (![string]::IsNullOrWhiteSpace($projectNum)) {
+    & cmd /c "gcloud run services add-iam-policy-binding ss-osrm --project=ss-osrm --member=`"serviceAccount:$projectNum-compute@developer.gserviceaccount.com`" --role=`"roles/run.invoker`" --region=australia-southeast1 --quiet 2>NUL" | Out-Null
+}
+
 Write-Host "[3/3] Updating Firebase Hosting proxy..."
 # Ensure the proxy public folder exists so Firebase deploy doesn't fail
 if (!(Test-Path "proxypub")) {
