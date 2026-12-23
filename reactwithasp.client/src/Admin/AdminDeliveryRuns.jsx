@@ -773,7 +773,7 @@ const AdminDeliveryRuns = () => {
                 <div className='leafMap' style={{ width: '100%' }}>
                   {WAREHOUSE.lat && WAREHOUSE.lng ? (
                     <MapContainer center={[WAREHOUSE.lat, WAREHOUSE.lng]} zoom={11} style={{ height: '100%', width: '100%' }}>
-                      <TileLayer url={TILE_URL} attribution='&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap' />
+                      <TileLayer url={TILE_URL} attribution='&copy; <a href="https://carto.com/">CARTO</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>' />
                       <FitBoundsMulti warehouse={WAREHOUSE} stops={selectedOrdersList} coordinates={routeResult?.coordinates} />
                       <MapPanToSelected selectedOrder={selectedOrderForDetails} isWarehouseSelected={selectedWareHousePin} warehouse={WAREHOUSE} />
 

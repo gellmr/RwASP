@@ -224,7 +224,10 @@ const AddressAutocompleteInput = ({
           ))}
           <li className="dropdown-divider my-1"></li>
           <li className="px-3 py-1 text-end text-muted small bg-light">
-            <small>Powered by <strong>Geoapify</strong> | © OpenStreetMap contributors</small>
+            <small>Powered by <strong>Geoapify</strong> |{' '}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                &copy; OpenStreetMap contributors
+              </a>
+            </small>
           </li>
         </ul>
       )}
