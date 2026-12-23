@@ -113,9 +113,6 @@ const AdminUserAccounts = () =>
 
           <Col xs={12} className="adminUserAccDetailLinks">
             <NavLink to={editLink} className={isCurrentUser ? "btn btn-light editAccLink editCurrUser" : "btn btn-light editAccLink"} style={{ whiteSpace: "nowrap", textDecoration: 'none' }}>
-              Edit Account <i className="bi bi-pencil-square"></i>
-            </NavLink>
-            <NavLink to={ordersLink} className={isCurrentUser ? "btn btn-light" : "btn btn-light"} style={{ whiteSpace: "nowrap", textDecoration: 'none' }}>
               View Orders <i className="bi bi-arrow-right-short"></i>
             </NavLink>
           </Col>
