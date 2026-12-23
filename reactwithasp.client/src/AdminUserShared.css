@@ -55,7 +55,7 @@
 @media (min-width: 576px) {
   .mgGuid {
     /*color: magenta;*/
-    font-size: 12px;
+    /* font-size: 12px; */
   }
 }
 
@@ -66,7 +66,7 @@
 @media (min-width: 708px) {
   .mgGuid {
     /*color: darkmagenta;*/
-    font-size: 13px;
+    /* font-size: 13px; */
   }
 }
 
@@ -84,6 +84,5 @@
 @media (min-width: 992px) {
   .mgGuid {
     /*color: darkcyan;*/
-    font-size: 15px;
   }
 }
