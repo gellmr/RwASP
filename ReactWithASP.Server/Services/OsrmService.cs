@@ -158,86 +158,99 @@ namespace ReactWithASP.Server.Services
 
     public async Task<SingleOrderRouteResultDTO> CalculateSingleOrderRouteAsync(double destLat, double destLng, string? orderId = null, double? originLat = null, double? originLng = null)
     {
-      try
+      var payload = new Dictionary<string, object>
       {
-        var payload = new Dictionary<string, object>
-        {
-          ["destination"] = new { lat = destLat, lng = destLng }
-        };
-        if (!string.IsNullOrEmpty(orderId))
-        {
-          payload["order_id"] = orderId;
-        }
-        if (originLat.HasValue && originLng.HasValue)
-        {
-          payload["origin"] = new { lat = originLat.Value, lng = originLng.Value };
-        }
+        ["destination"] = new { lat = destLat, lng = destLng }
+      };
+      if (!string.IsNullOrEmpty(orderId))
+      {
+        payload["order_id"] = orderId;
+      }
+      if (originLat.HasValue && originLng.HasValue)
+      {
+        payload["origin"] = new { lat = originLat.Value, lng = originLng.Value };
+      }
 
-        using var request = await CreateAuthorizedRequestAsync(HttpMethod.Post, "/single-order", payload);
-        using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(7));
-
-        var response = await _httpClient.SendAsync(request, cts.Token);
-        if (!response.IsSuccessStatusCode)
+      for (int attempt = 1; attempt <= 2; attempt++)
+      {
+        try
         {
+          using var request = await CreateAuthorizedRequestAsync(HttpMethod.Post, "/single-order", payload);
+          using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+          var response = await _httpClient.SendAsync(request, cts.Token);
+          if (!response.IsSuccessStatusCode)
+          {
+            if (attempt < 2)
+            {
+              await Task.Delay(1000);
+              continue;
+            }
+            return new SingleOrderRouteResultDTO
+            {
+              Available = false,
+              Reason = $"OSRM microservice returned HTTP {response.StatusCode}"
+            };
+          }
+
+          string json = await response.Content.ReadAsStringAsync();
+          using var doc = JsonDocument.Parse(json);
+          var root = doc.RootElement;
+
+          double distKm = root.GetProperty("distance_km").GetDouble();
+          double durMins = root.GetProperty("duration_minutes").GetDouble();
+          string polyline = root.GetProperty("polyline").GetString() ?? "";
+
+          DateTimeOffset estDate = DateTimeOffset.UtcNow.AddDays(1);
+
+          List<List<double>> coords = new List<List<double>>();
+          if (root.TryGetProperty("coordinates", out var coordsArr))
+          {
+            foreach (var pt in coordsArr.EnumerateArray())
+            {
+              coords.Add(new List<double> { pt[0].GetDouble(), pt[1].GetDouble() });
+            }
+          }
+
+          string? latRaw = _config["WAREHOUSE_LAT"] ?? _config["Warehouse__Latitude"];
+          string? lngRaw = _config["WAREHOUSE_LNG"] ?? _config["Warehouse__Longitude"];
+
+          if (!double.TryParse(latRaw, NumberStyles.Float, CultureInfo.InvariantCulture, out double whLat)){
+            throw new InvalidOperationException("Warehouse lat must be configured as a valid number.");
+          }
+
+          if (!double.TryParse(lngRaw, NumberStyles.Float, CultureInfo.InvariantCulture, out double whLng)){
+            throw new InvalidOperationException("Warehouse long must be configured as a valid number.");
+          }
+
           return new SingleOrderRouteResultDTO
           {
-            Available = false,
-            Reason = $"OSRM microservice returned HTTP {response.StatusCode}"
+            Available = true,
+            OrderId = orderId,
+            DistanceKm = distKm,
+            DurationMinutes = durMins,
+            EstimatedDeliveryDate = estDate,
+            Polyline = polyline,
+            Coordinates = coords,
+            Origin = new LocationPointDTO { Lat = originLat ?? whLat, Lng = originLng ?? whLng },
+            Destination = new LocationPointDTO { Lat = destLat, Lng = destLng }
           };
         }
-
-        string json = await response.Content.ReadAsStringAsync();
-        using var doc = JsonDocument.Parse(json);
-        var root = doc.RootElement;
-
-        double distKm = root.GetProperty("distance_km").GetDouble();
-        double durMins = root.GetProperty("duration_minutes").GetDouble();
-        string polyline = root.GetProperty("polyline").GetString() ?? "";
-
-        DateTimeOffset estDate = DateTimeOffset.UtcNow.AddDays(1);
-
-        List<List<double>> coords = new List<List<double>>();
-        if (root.TryGetProperty("coordinates", out var coordsArr))
+        catch (Exception ex)
         {
-          foreach (var pt in coordsArr.EnumerateArray())
+          _logger.LogWarning(ex, "CalculateSingleOrderRouteAsync attempt {Attempt} failed.", attempt);
+          if (attempt < 2)
           {
-            coords.Add(new List<double> { pt[0].GetDouble(), pt[1].GetDouble() });
+            await Task.Delay(1000);
           }
         }
-
-        string? latRaw = _config["WAREHOUSE_LAT"] ?? _config["Warehouse__Latitude"];
-        string? lngRaw = _config["WAREHOUSE_LNG"] ?? _config["Warehouse__Longitude"];
-
-        if (!double.TryParse(latRaw, NumberStyles.Float, CultureInfo.InvariantCulture, out double whLat)){
-          throw new InvalidOperationException("Warehouse lat must be configured as a valid number.");
-        }
-
-        if (!double.TryParse(lngRaw, NumberStyles.Float, CultureInfo.InvariantCulture, out double whLng)){
-          throw new InvalidOperationException("Warehouse long must be configured as a valid number.");
-        }
-
-        return new SingleOrderRouteResultDTO
-        {
-          Available = true,
-          OrderId = orderId,
-          DistanceKm = distKm,
-          DurationMinutes = durMins,
-          EstimatedDeliveryDate = estDate,
-          Polyline = polyline,
-          Coordinates = coords,
-          Origin = new LocationPointDTO { Lat = originLat ?? whLat, Lng = originLng ?? whLng },
-          Destination = new LocationPointDTO { Lat = destLat, Lng = destLng }
-        };
       }
-      catch (Exception ex)
+
+      return new SingleOrderRouteResultDTO
       {
-        _logger.LogWarning(ex, "Failed to calculate single order route from OSRM.");
-        return new SingleOrderRouteResultDTO
-        {
-          Available = false,
-          Reason = "ETA mapping service is currently unavailable"
-        };
-      }
+        Available = false,
+        Reason = "ETA mapping service is currently unavailable"
+      };
     }
 
     public async Task<MultiStopRouteResultDTO> CalculateMultiStopRouteAsync(List<NamedStopDTO> stops, double? warehouseLat = null, double? warehouseLng = null)
