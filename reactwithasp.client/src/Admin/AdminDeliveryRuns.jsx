@@ -96,7 +96,7 @@ export const extractStopDurSeconds = (stop) => {
   return stop.durationFromPreviousSeconds ?? stop.duration_from_previous_seconds ?? 0;
 };
 
-export const buildManifestRows = (routeResult, deliverableOrders) => {
+export const buildManifestRows = (routeResult, ordersInRun) => {
   const rawStops = extractStops(routeResult);
   if (!rawStops || rawStops.length === 0) return [];
 
@@ -128,7 +128,7 @@ export const buildManifestRows = (routeResult, deliverableOrders) => {
       orderRef = 'Warehouse';
       addressText = warehouseAddy;
     } else {
-      const matchedOrder = sId ? deliverableOrders.find(o => Number(o.id) === Number(sId)) : null;
+      const matchedOrder = sId ? (ordersInRun || []).find(o => Number(o.id) === Number(sId)) : null;
       customerName = matchedOrder ? matchedOrder.customerName : (sId ? `Customer #${sId}` : 'Customer');
       customerId = matchedOrder ? matchedOrder.customerId : null;
       accountType = matchedOrder ? (matchedOrder.accountType || 'user') : 'user';
@@ -251,7 +251,8 @@ const AdminDeliveryRuns = () => {
   const [deliveryRuns, setDeliveryRuns] = useState([]);
   const [loadingRuns, setLoadingRuns] = useState(true);
 
-  const [deliverableOrders, setDeliverableOrders] = useState([]);
+  const [addableOrders, setAddableOrders] = useState([]);
+  const [ordersInRun, setOrdersInRun] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [orderSearch, setOrderSearch] = useState('');
   const [showNoGeocode, setShowNoGeocode] = useState(false);
@@ -295,15 +296,32 @@ const AdminDeliveryRuns = () => {
     }
   };
 
-  const fetchDeliverableOrders = async () => {
+  const fetchAddableOrders = async () => {
     setLoadingOrders(true);
     try {
-      const res = await axiosInstance.get('/api/admin/deliveryruns/deliverable-orders');
-      setDeliverableOrders(res.data);
+      const res = await axiosInstance.get('/api/admin/deliveryruns/addable-orders');
+      setAddableOrders(res.data || []);
     } catch (err) {
-      console.error("Failed to load deliverable orders:", err);
+      console.error("Failed to load addable orders:", err);
     } finally {
       setLoadingOrders(false);
+    }
+  };
+
+  const fetchOrdersInRun = async (runId) => {
+    if (!runId) {
+      setOrdersInRun([]);
+      return [];
+    }
+    try {
+      const res = await axiosInstance.get(`/api/admin/deliveryruns/orders-in-run?runId=${runId}`);
+      const orders = res.data || [];
+      setOrdersInRun(orders);
+      return orders;
+    } catch (err) {
+      console.error("Failed to load orders in run:", err);
+      setOrdersInRun([]);
+      return [];
     }
   };
 
@@ -329,27 +347,14 @@ const AdminDeliveryRuns = () => {
     setSelectedWareHousePin(false);
     setViewMode('edit');
 
-    fetchDeliverableOrders();
+    fetchAddableOrders();
+    const fetchedOrdersInRun = await fetchOrdersInRun(runId);
 
-    try {
-      const res = await axiosInstance.get(`/api/admin/deliveryruns/${runId}`);
-      const fullRun = res.data;
-      if (fullRun.status) {
-        setRunStatus(fullRun.status.toLowerCase());
-      }
-      const orderIds = extractRunOrderIds(fullRun);
-      setSelectedOrderIds(orderIds);
+    const orderIds = fetchedOrdersInRun.map(o => Number(o.id));
+    setSelectedOrderIds(orderIds);
 
-      if (orderIds.length > 0) {
-        calculateRouteForIds(orderIds);
-      }
-    } catch (err) {
-      console.error("Failed to fetch full delivery run details:", err);
-      const orderIds = extractRunOrderIds(run);
-      setSelectedOrderIds(orderIds);
-      if (orderIds.length > 0) {
-        calculateRouteForIds(orderIds);
-      }
+    if (orderIds.length > 0) {
+      calculateRouteForOrders(fetchedOrdersInRun);
     }
   };
 
@@ -400,13 +405,14 @@ const AdminDeliveryRuns = () => {
       setRunName(newRun.name);
       setRunStatus((newRun.status || 'planned').toLowerCase());
       setSelectedOrderIds([]);
+      setOrdersInRun([]);
       setRouteResult(null);
       setRouteError(null);
       setSelectedOrderForDetails(null);
       setSelectedWareHousePin(true);
       setShowNewRunModal(false);
       setViewMode('edit');
-      fetchDeliverableOrders();
+      fetchAddableOrders();
     } catch (err) {
       console.error("Failed to create delivery run in database:", err);
     } finally {
@@ -421,6 +427,15 @@ const AdminDeliveryRuns = () => {
 
     setRouteResult(null); // Invalidate calculation on order add
     setRouteError(null);
+
+    const orderToAdd = addableOrders.find(o => Number(o.id) === numId);
+    if (orderToAdd) {
+      setOrdersInRun(prev => {
+        if (prev.some(o => Number(o.id) === numId)) return prev;
+        return [...prev, orderToAdd];
+      });
+      setAddableOrders(prev => prev.filter(o => Number(o.id) !== numId));
+    }
 
     setSelectedOrderIds(prevIds => {
       const numericIds = (prevIds || []).map(Number);
@@ -437,6 +452,17 @@ const AdminDeliveryRuns = () => {
     setRouteResult(null); // Invalidate calculation on order remove
     setRouteError(null);
 
+    const orderToRemove = ordersInRun.find(o => Number(o.id) === numId);
+    if (orderToRemove) {
+      setOrdersInRun(prev => prev.filter(o => Number(o.id) !== numId));
+      if (["OrderPlaced", "PaymentReceived", "ReadyToShip"].includes(orderToRemove.orderStatus)) {
+        setAddableOrders(prev => {
+          if (prev.some(o => Number(o.id) === numId)) return prev;
+          return [...prev, orderToRemove];
+        });
+      }
+    }
+
     setSelectedOrderIds(prevIds => (prevIds || []).map(Number).filter(id => id !== numId));
   };
 
@@ -452,8 +478,10 @@ const AdminDeliveryRuns = () => {
     setActiveTab('dropDetails');
   };
 
-  const calculateRouteForIds = async (ids) => {
-    if (!ids || ids.length === 0) return;
+  const calculateRouteForOrders = async (ordersList) => {
+    const listToCalculate = ordersList || ordersInRun;
+    if (!listToCalculate || listToCalculate.length === 0) return;
+    const ids = listToCalculate.map(o => Number(o.id));
     setCalculatingRoute(true);
     setRouteError(null);
     try {
@@ -475,7 +503,7 @@ const AdminDeliveryRuns = () => {
   };
 
   const handleCalculateRoute = async () => {
-    calculateRouteForIds(selectedOrderIds);
+    calculateRouteForOrders(ordersInRun);
   };
 
   const handleSaveRun = async () => {
@@ -486,7 +514,7 @@ const AdminDeliveryRuns = () => {
         id: currentRunId,
         name: runName,
         status: runStatus,
-        orderIds: selectedOrderIds
+        orderIds: ordersInRun.map(o => Number(o.id))
       });
       const savedRun = res.data;
       const savedId = extractRunId(savedRun);
@@ -502,10 +530,10 @@ const AdminDeliveryRuns = () => {
     }
   };
 
-  const unaddedFilteredOrders = deliverableOrders.filter(o => {
+  const unaddedFilteredOrders = addableOrders.filter(o => {
     const numId = Number(o.id);
-    const isAlreadyAdded = selectedOrderIds.map(Number).includes(numId);
-    if (isAlreadyAdded) return false;
+    const isAlreadyInRun = ordersInRun.some(rOrd => Number(rOrd.id) === numId);
+    if (isAlreadyInRun) return false;
 
     const hasGeo = o.shippingAddress && o.shippingAddress.gotGeo;
     if (!showNoGeocode && !hasGeo) return false;
@@ -523,8 +551,8 @@ const AdminDeliveryRuns = () => {
   });
 
   const selectedOrdersList = useMemo(() => {
-    return deliverableOrders.filter(o => selectedOrderIds.map(Number).includes(Number(o.id)));
-  }, [deliverableOrders, selectedOrderIds]);
+    return ordersInRun;
+  }, [ordersInRun]);
 
   return (
     <div className="adminDeliveryRuns mt-3">
@@ -971,7 +999,7 @@ const AdminDeliveryRuns = () => {
                               </tr>
                             </thead>
                             <tbody>
-                              {buildManifestRows(routeResult, deliverableOrders).map((row, idx) => (
+                              {buildManifestRows(routeResult, ordersInRun).map((row, idx) => (
                                 <tr key={idx} className={`routeDetailsTrow${row.isStart || row.isEnd ? ' term' : ''}`}>
                                   <td>Stop {row.stopNum}</td>
                                   <td className="fw-bold">
@@ -1005,7 +1033,7 @@ const AdminDeliveryRuns = () => {
                                       if (row.isStart || row.isEnd) {
                                         handleWarehouseClick();
                                       } else {
-                                        const matchedOrder = deliverableOrders.find(o => Number(o.id) === Number(row.sId));
+                                        const matchedOrder = ordersInRun.find(o => Number(o.id) === Number(row.sId));
                                         if (matchedOrder) {
                                           handlePinClick(matchedOrder);
                                         }

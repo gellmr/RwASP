@@ -140,11 +140,15 @@ namespace ReactWithASP.Server.Controllers.Admin
       }
     }
 
+    [HttpGet("addable-orders")]
     [HttpGet("deliverable-orders")]
-    public async Task<IActionResult> GetDeliverableOrders()
+    public async Task<IActionResult> GetAddableOrders()
     {
       try
       {
+        // Note - ReadyToShip means the orders is already in a Delivery Run (and the Run status is ready-to-ship)
+        // ... so ReadyToShip orders are not addable.
+
         var orders = await _context.Orders
           .Include(o => o.ShipAddress)
           .Include(o => o.OrderedProducts)
@@ -178,7 +182,76 @@ namespace ReactWithASP.Server.Controllers.Admin
       }
       catch (Exception ex)
       {
-        _logger.LogError("GetDeliverableOrders failed");
+        _logger.LogError("GetAddableOrders failed");
+        return Ok(new List<object>());
+      }
+    }
+
+    [HttpGet("orders-in-run")]
+    [HttpGet("{runIdRoute}/orders-in-run")]
+    public async Task<IActionResult> GetOrdersInRun([FromQuery] int? runId, [FromRoute] int? runIdRoute)
+    {
+      try
+      {
+        int targetRunId = runId ?? runIdRoute ?? 0;
+        if (targetRunId <= 0)
+        {
+          return Ok(new List<object>());
+        }
+
+        var run = await _context.DeliveryRuns
+          .Include(r => r.Stops)
+          .FirstOrDefaultAsync(r => r.ID == targetRunId);
+
+        if (run == null || run.Stops == null || !run.Stops.Any())
+        {
+          return Ok(new List<object>());
+        }
+
+        var orderedStopIds = run.Stops
+          .OrderBy(s => s.SequenceOrder)
+          .Select(s => s.OrderID)
+          .Distinct()
+          .ToList();
+
+        var ordersMap = await _context.Orders
+          .Include(o => o.ShipAddress)
+          .Include(o => o.OrderedProducts)
+          .Include(o => o.Guest)
+          .Include(o => o.AppUser)
+          .Where(o => o.ID.HasValue && orderedStopIds.Contains(o.ID.Value))
+          .ToDictionaryAsync(o => o.ID!.Value);
+
+        var ordersInRun = orderedStopIds
+          .Where(id => ordersMap.ContainsKey(id))
+          .Select(id => ordersMap[id])
+          .Select(o => new
+          {
+            id = o.ID,
+            orderPlacedDate = o.OrderPlacedDate,
+            customerName = o.AppUser != null ? o.AppUser.FullName : (o.Guest != null ? o.Guest.FullName : "Guest"),
+            customerId = o.AppUser != null ? o.AppUser.Id : (o.Guest != null ? o.Guest.ID.ToString() : null),
+            accountType = o.AppUser != null ? "user" : (o.Guest != null ? "guest" : "guest"),
+            email = o.AppUser != null ? o.AppUser.Email : (o.Guest != null ? o.Guest.Email : ""),
+            orderStatus = o.OrderStatus,
+            totalItems = o.OrderedProducts.Sum(p => p.Quantity),
+            shippingAddress = o.ShipAddress != null ? new
+            {
+              sourceAddress = o.ShipAddress.SourceAddress,
+              formattedAddress = o.ShipAddress.FormattedAddress,
+              deliveryNotes = o.ShipAddress.DeliveryNotes,
+              latitude = o.ShipAddress.Latitude,
+              longitude = o.ShipAddress.Longitude,
+              gotGeo = o.ShipAddress.GotGeo
+            } : null
+          })
+          .ToList();
+
+        return Ok(ordersInRun);
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "GetOrdersInRun failed");
         return Ok(new List<object>());
       }
     }
