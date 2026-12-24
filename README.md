@@ -9,6 +9,8 @@ Operations staff can login to the Admin Console where they are equipped with Sal
 **Live Demo:** \
 [https://mikegelldemo.tech](https://mikegelldemo.tech)
 
+<img width="781" height="813" alt="image" src="https://github.com/user-attachments/assets/9fb98539-1ef4-45b6-91a2-89887851f742" />
+
 ---
 
 ### Architecture & Tech Stack
@@ -64,3 +66,14 @@ Operations staff can login to the Admin Console where they are equipped with Sal
 * **Products & Sales BI Dashboard**: Displays historical sales trends, BI analytics charts, and per-product sales quantities over time using live data. Products allow editing for title, price, and description.
 
 * **Orders Backlog & Account Management**: Provides comprehensive backlog search, order details, payment tracking, and account management for both registered users and guests.
+
+### Screenshots
+
+<img width="987" height="734" alt="image" src="https://github.com/user-attachments/assets/e34c8ea5-b226-4808-9488-972ffe2fcc5e" />
+
+<img width="990" height="932" alt="image" src="https://github.com/user-attachments/assets/a425ac29-f131-4e90-932f-fb434b1b5303" />
+
+<img width="1186" height="932" alt="image" src="https://github.com/user-attachments/assets/7a618309-a030-4f01-b618-584723785e08" />
+
+<img width="1136" height="858" alt="image" src="https://github.com/user-attachments/assets/ae9a07d0-4cba-46ed-995c-257c37210066" />
+
